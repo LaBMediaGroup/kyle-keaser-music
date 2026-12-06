@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- Show flyer for Kyle at The Baldwin, after the room's own "Entertainment Schedule" look:
+     cream paper, copper script over dark caps, a tall black-and-white photo, copper dates.
+     Their own fonts are Handflair (script) and Avenir; these are free look-alikes. No Baldwin logo (it's theirs).
+     Render (1080x1350, 4:5 like theirs):
+       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars --window-size=1080,1350 \
+         --virtual-time-budget=6000 --screenshot=out.png "file://$PWD/tools/flyer-baldwin.html?photo=flag-laugh"
+     ?photo= any file name in assets/album (without .jpg). -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Nunito+Sans:opsz,wght@6..12,400;6..12,500&display=block" rel="stylesheet">
+<style>
+:root{--paper:#f1ede4;--ink:#24302b;--copper:#b86f45;--rule:#5c6460}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font-family:"Nunito Sans",Avenir,sans-serif;position:relative}
+/* paper: fine grain plus a few soft creases */
+.grain,.crease{position:absolute;inset:0;pointer-events:none}
+.grain{opacity:.5;mix-blend-mode:multiply}
+.crease{background:
+  linear-gradient(172deg,transparent 17%,rgba(255,255,255,.22) 18.4%,rgba(120,110,95,.06) 19%,transparent 21%),
+  linear-gradient(-8deg,transparent 62%,rgba(120,110,95,.05) 64.2%,rgba(255,255,255,.2) 64.9%,transparent 67%),
+  linear-gradient(97deg,transparent 2%,rgba(120,110,95,.05) 3.4%,transparent 5.5%),
+  radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(110,100,85,.13))}
+.head{position:absolute;left:96px;top:118px}
+.script{font:400 128px/1 "Mrs Saint Delafield",cursive;color:var(--copper);-webkit-text-stroke:1.6px var(--copper);position:relative;left:-14px;white-space:nowrap}
+.caps{font:500 96px/1 "Nunito Sans",sans-serif;letter-spacing:-.01em;margin-top:-46px;margin-left:46px;white-space:nowrap}
+.year{position:absolute;right:96px;top:150px;font:400 40px/1 "Nunito Sans";color:var(--copper)}
+.photo{position:absolute;left:104px;top:350px;width:372px;height:900px;overflow:hidden;background:#111}
+.photo img{width:100%;height:100%;object-fit:cover;transform-origin:var(--o,50% 50%);transform:scale(var(--z,1));filter:grayscale(1) contrast(1.12) brightness(.95)}
+.list{position:absolute;left:540px;right:96px;top:362px}
+.row{padding:0 0 64px;margin-bottom:70px;border-bottom:2px solid var(--rule)}
+.row:last-child{border:0}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:20px}
+.d{font:400 40px/1 "Nunito Sans";color:var(--copper)}
+.n{font:500 40px/1.1 "Nunito Sans";text-transform:uppercase;letter-spacing:-.005em;text-align:right}
+.s{font:400 30px/1.3 "Nunito Sans";text-transform:uppercase;text-align:right;margin-top:22px}
+</style></head><body>
+<svg class="grain" width="1080" height="1350"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .42  0 0 0 0 .38  0 0 0 .22 0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>
+<div class="crease"></div>
+
+<div class="head"><div class="script">Live Music</div><div class="caps">KYLE KEASER</div></div>
+<div class="year">2026</div>
+
+<div class="photo"><img id="ph" alt=""></div>
+
+<div class="list">
+  <div class="row"><div class="top"><span class="d">12/12</span><span class="n">Saturday</span></div><div class="s">6 PM - 9 PM</div></div>
+  <div class="row"><div class="top"><span class="d">at</span><span class="n">The Baldwin</span></div><div class="s">55208 Van Dyke Ave<br>Shelby Township</div></div>
+  <div class="row"><div class="top"><span class="d"></span><span class="n">Voice &amp; Guitar</span></div><div class="s">sweetbabemusic.com</div></div>
+</div>
+<script>
+const p = new URLSearchParams(location.search).get('photo') || 'headphones';
+// [object-position, zoom, zoom origin] per photo, so Kyle fills the tall frame
+const pos = { 'flag-laugh': ['18% 30%', 1.08, '20% 40%'], 'headphones': ['50% 50%', 1.32, '40% 92%'] };
+const img = document.getElementById('ph');
+img.src = '../assets/album/' + p + '.jpg';
+const [op, z, o] = pos[p] || ['50% 40%', 1, '50% 50%'];
+img.style.objectPosition = op; img.style.setProperty('--z', z); img.style.setProperty('--o', o);
+</script>
+</body></html>
