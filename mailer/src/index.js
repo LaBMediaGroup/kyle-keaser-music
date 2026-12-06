@@ -65,6 +65,7 @@ async function announce(req, env, url) {
   const show = {
     date: String(sh.date ?? '').trim(), time: String(sh.time ?? '').trim().slice(0, 20), venue: String(sh.venue ?? '').trim().slice(0, 160),
     city: String(sh.city ?? '').trim().slice(0, 80), act: sh.act === 'solo' || sh.act === 'band' ? sh.act : '', map: String(sh.map ?? '').trim().slice(0, 240),
+    flyer: /^assets\/[\w./-]+\.(jpg|jpeg|png|webp)$/.test(String(sh.flyer ?? '')) ? String(sh.flyer) : '',   // an image on the site, shown in the email
   };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(show.date) || !show.venue) return json({ ok: false, error: 'A show needs a date (YYYY-MM-DD) and a venue.' }, 422, {});
   if (show.date < isoToday()) return json({ ok: false, error: 'That show has already passed.' }, 422, {});

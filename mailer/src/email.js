@@ -154,9 +154,10 @@ export function renderEmail({ name, email, kind, lineup, date, time, venue, msg 
 }
 
 // The show alert fans get when a public show is announced. Same look as the booking email.
-// show: { date:'YYYY-MM-DD', time:'20:30' or '8:30 pm', venue, city, act:'solo'|'band', map?: address text for a Map link }
+// show: { date:'YYYY-MM-DD', time:'20:30' or '8:30 pm', venue, city, act:'solo'|'band', map?: address text for a Map link, flyer?: 'assets/…jpg' on the site }
 export function renderShowAlert(show, { site = 'https://sweetbabemusic.com', unsubscribeUrl = '' } = {}) {
-  const { venue = '', city = '', act = '', map = '' } = show || {};
+  const { venue = '', city = '', act = '', map = '', flyer = '' } = show || {};
+  const showsUrl = `${site}/#shows`;
   const when = prettyDate(show.date);
   const at = /^\d{2}:\d{2}$/.test(show.time || '') ? prettyTime(show.time) : String(show.time || '');
   const who = act === 'solo' ? 'Kyle Keaser, solo' : act === 'band' ? 'Sweet Babe, the full band' : 'Kyle Keaser and Sweet Babe';
@@ -225,9 +226,16 @@ export function renderShowAlert(show, { site = 'https://sweetbabemusic.com', uns
           </td></tr>
         </table>
 
+        ${flyer ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+          <tr><td align="center" style="padding:28px 24px 0">
+            <a href="${esc(showsUrl)}"><img src="${esc(site)}/${esc(flyer)}" width="280" alt="The flyer for ${esc(venue)}, ${esc(when)}" style="display:block;width:280px;max-width:100%;height:auto;border-radius:6px;border:0;box-shadow:0 18px 40px rgba(0,0,0,.55)"></a>
+          </td></tr>
+        </table>` : ''}
+
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
           <tr><td align="center" style="padding:28px 24px 36px">
-            ${mapHref ? `<a href="${esc(mapHref)}" style="display:inline-block;background:${SUN};color:${INK};font:800 16px/1 ${SANS};text-decoration:none;padding:17px 30px;border-radius:999px">Open the map &rarr;</a>` : `<a href="${esc(site)}" style="display:inline-block;background:${SUN};color:${INK};font:800 16px/1 ${SANS};text-decoration:none;padding:17px 30px;border-radius:999px">See all shows &rarr;</a>`}
+            ${mapHref ? `<a href="${esc(mapHref)}" style="display:inline-block;background:${SUN};color:${INK};font:800 16px/1 ${SANS};text-decoration:none;padding:17px 30px;border-radius:999px">Open the map &rarr;</a>` : `<a href="${esc(showsUrl)}" style="display:inline-block;background:${SUN};color:${INK};font:800 16px/1 ${SANS};text-decoration:none;padding:17px 30px;border-radius:999px">See the show &rarr;</a>`}
+            ${mapHref ? `<div style="margin-top:16px;font:600 14px/1 ${SANS}"><a href="${esc(showsUrl)}" style="color:${SUN};text-decoration:none">See the show and add it to your calendar &rarr;</a></div>` : ''}
             <div style="margin-top:14px;font:400 13px/1.5 ${SANS};color:${MUTED}">Hope to see you there. &#9834;</div>
           </td></tr>
         </table>
@@ -250,6 +258,7 @@ export function renderShowAlert(show, { site = 'https://sweetbabemusic.com', uns
     `When:  ${when}${at ? ', ' + at : ''}`,
     `Where: ${where}`,
     mapHref ? `Map:   ${mapHref}` : '',
+    `Show:  ${showsUrl}`,
     ``,
     `Hope to see you there.`,
     ``,
