@@ -155,7 +155,7 @@ export function renderEmail({ name, email, kind, lineup, date, time, venue, msg 
 
 // The show alert fans get when a public show is announced. Same look as the booking email.
 // show: { date:'YYYY-MM-DD', time:'20:30' or '8:30 pm', venue, city, act:'solo'|'band', map?: address text for a Map link, flyer?: 'assets/…jpg' on the site, site?: the venue's website }
-export function renderShowAlert(show, { site = 'https://sweetbabemusic.com', unsubscribeUrl = '' } = {}) {
+export function renderShowAlert(show, { site = 'https://sweetbabemusic.com', unsubscribeUrl = '', icsUrl = '' } = {}) {
   const { venue = '', city = '', act = '', map = '', flyer = '', site: venueSite = '' } = show || {};
   const showsUrl = `${site}/#shows`;
   const when = prettyDate(show.date);
@@ -164,6 +164,22 @@ export function renderShowAlert(show, { site = 'https://sweetbabemusic.com', uns
   const where = [venue, city].filter(Boolean).join(', ');
   const subject = `New show: ${venue}${city ? ', ' + city : ''} · ${when}`;
   const mapHref = map ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(map)}` : '';
+  const appleMap = map ? `https://maps.apple.com/?q=${encodeURIComponent(map)}` : '';
+  // Google Calendar's add-event page, filled in (Detroit time)
+  const hm = x => x.replace(':', '') + '00', day = String(show.date || '').replace(/-/g, '');
+  let endDay = day;
+  if (show.end && show.end < show.start) { const n = new Date(show.date + 'T00:00:00Z'); n.setUTCDate(n.getUTCDate() + 1); endDay = n.toISOString().slice(0, 10).replace(/-/g, ''); }
+  const gcal = show.start ? 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE',
+    text: `${act === 'band' ? 'Sweet Babe' : 'Kyle Keaser'} live at ${venue}`, dates: `${day}T${hm(show.start)}/${endDay}T${hm(show.end || show.start)}`,
+    ctz: 'America/Detroit', location: map || where, details: `${site}/#shows` }) : '';
+  // a pair of pill buttons side by side: [label, href]
+  const pair = (title, a, b, filled) => {
+    const btn = ([label, href]) => `<td width="50%" style="padding:0 5px"><a href="${esc(href)}" style="display:block;text-align:center;${filled ? `background:${SUN};color:${INK};border:1px solid ${SUN}` : `background:transparent;color:${PAPER};border:1px solid rgba(242,238,223,.28)`};font:800 15px/1 ${SANS};text-decoration:none;padding:15px 10px;border-radius:999px">${label}</a></td>`;
+    const cells = [a, b].filter(x => x && x[1]);
+    if (!cells.length) return '';
+    return `<div style="margin:0 0 8px;font:600 11px/1 ${SANS};letter-spacing:.18em;text-transform:uppercase;color:${MUTED}">${title}</div>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:420px;margin:0 auto 18px"><tr>${cells.map(btn).join('')}</tr></table>`;
+  };
 
   const row = (label, value) => `
           <tr>
@@ -234,8 +250,9 @@ export function renderShowAlert(show, { site = 'https://sweetbabemusic.com', uns
 
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
           <tr><td align="center" style="padding:28px 24px 36px">
-            ${mapHref ? `<a href="${esc(mapHref)}" style="display:inline-block;background:${SUN};color:${INK};font:800 16px/1 ${SANS};text-decoration:none;padding:17px 30px;border-radius:999px">Open the map &rarr;</a>` : `<a href="${esc(showsUrl)}" style="display:inline-block;background:${SUN};color:${INK};font:800 16px/1 ${SANS};text-decoration:none;padding:17px 30px;border-radius:999px">See the show &rarr;</a>`}
-            ${mapHref ? `<div style="margin-top:16px;font:600 14px/1 ${SANS}"><a href="${esc(showsUrl)}" style="color:${SUN};text-decoration:none">See the show and add it to your calendar &rarr;</a></div>` : ''}
+            ${pair('Add it to your calendar', ['Apple Calendar', icsUrl], ['Google Calendar', gcal], true)}
+            ${pair('Get directions', ['Apple Maps', appleMap], ['Google Maps', mapHref], false)}
+            ${!icsUrl && !gcal && !mapHref ? `<a href="${esc(showsUrl)}" style="display:inline-block;background:${SUN};color:${INK};font:800 16px/1 ${SANS};text-decoration:none;padding:17px 30px;border-radius:999px">See the show &rarr;</a>` : `<div style="margin-top:6px;font:600 14px/1 ${SANS}"><a href="${esc(showsUrl)}" style="color:${SUN};text-decoration:none">See the show on the site &rarr;</a></div>`}
             ${venueSite ? `<div style="margin-top:12px;font:600 14px/1 ${SANS}"><a href="${esc(venueSite)}" style="color:${SUN};text-decoration:none">Visit ${esc(venue)}'s website &rarr;</a></div>` : ''}
             <div style="margin-top:14px;font:400 13px/1.5 ${SANS};color:${MUTED}">Hope to see you there. &#9834;</div>
           </td></tr>
@@ -258,7 +275,10 @@ export function renderShowAlert(show, { site = 'https://sweetbabemusic.com', uns
     ``,
     `When:  ${when}${at ? ', ' + at : ''}`,
     `Where: ${where}`,
-    mapHref ? `Map:   ${mapHref}` : '',
+    gcal ? `Google Calendar: ${gcal}` : '',
+    icsUrl ? `Apple Calendar:  ${icsUrl}` : '',
+    appleMap ? `Apple Maps:  ${appleMap}` : '',
+    mapHref ? `Google Maps: ${mapHref}` : '',
     `Show:  ${showsUrl}`,
     venueSite ? `Venue: ${venueSite}` : '',
     ``,

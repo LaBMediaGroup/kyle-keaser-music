@@ -35,6 +35,36 @@ const same = (a, b) => { // constant-time string compare
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 };
+async function signText(text, secret) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(text)));
+  return [...sig].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+// "Add to Apple Calendar" from an email: a signed link to a one-event calendar file, so only links we made work
+const icsFields = ['d', 's', 'e', 'v', 'c', 'l', 'a'];
+async function icsUrl(origin, show, secret) {
+  if (!show.start) return '';
+  const q = { d: show.date, s: show.start, e: show.end || '', v: show.venue, c: show.city, l: show.map || '', a: show.act };
+  const p = new URLSearchParams(q), sig = await signText('ics:' + icsFields.map(k => q[k]).join('|'), secret);
+  p.set('t', sig);
+  return `${origin}/ics?${p}`;
+}
+async function ics(env, url) {
+  const g = k => (url.searchParams.get(k) || '').slice(0, 240);
+  const q = Object.fromEntries(icsFields.map(k => [k, g(k)]));
+  if (!env.UNSUBSCRIBE_SECRET || !/^\d{4}-\d{2}-\d{2}$/.test(q.d) || !/^\d{2}:\d{2}$/.test(q.s) || (q.e && !/^\d{2}:\d{2}$/.test(q.e))
+      || !same(await signText('ics:' + icsFields.map(k => q[k]).join('|'), env.UNSUBSCRIBE_SECRET), g('t'))) return page('That link doesn\'t look right', 'Open the show on the site to add it to your calendar.');
+  const t = (x) => x.replace(':', '') + '00', day = q.d.replace(/-/g, '');
+  let endDay = day;
+  if (q.e && q.e < q.s) { const n = new Date(q.d + 'T00:00:00Z'); n.setUTCDate(n.getUTCDate() + 1); endDay = n.toISOString().slice(0, 10).replace(/-/g, ''); }
+  const esc = v => String(v).replace(/[\\,;]/g, m => '\\' + m).replace(/\r?\n/g, ' ');
+  const who = q.a === 'band' ? 'Sweet Babe' : 'Kyle Keaser';
+  const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sweet Babe//Shows//EN', 'BEGIN:VEVENT',
+    `UID:${q.d}-${slug(q.v)}@sweetbabemusic.com`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`,
+    `DTSTART:${day}T${t(q.s)}`, q.e ? `DTEND:${endDay}T${t(q.e)}` : '', `SUMMARY:${esc(who + ' live at ' + q.v)}`,
+    `LOCATION:${esc(q.l || [q.v, q.c].filter(Boolean).join(', '))}`, `URL:${env.SITE_URL}/#shows`, 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+  return new Response(body, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': `inline; filename="kyle-keaser-${q.d}.ics"`, 'Cache-Control': 'public, max-age=3600' } });
+}
 const unfollowUrl = async (origin, email, secret) => `${origin}/unfollow?e=${encodeURIComponent(email)}&t=${await sign(email, secret)}`;
 const page = (title, msg) => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
 <body style="margin:0;background:#0b0a08;color:#f2eedf;font:400 17px/1.5 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px">
@@ -66,6 +96,7 @@ async function announce(req, env, url) {
     date: String(sh.date ?? '').trim(), time: String(sh.time ?? '').trim().slice(0, 20), venue: String(sh.venue ?? '').trim().slice(0, 160),
     city: String(sh.city ?? '').trim().slice(0, 80), act: sh.act === 'solo' || sh.act === 'band' ? sh.act : '', map: String(sh.map ?? '').trim().slice(0, 240),
     site: /^https:\/\/[^\s"'<>]+$/.test(String(sh.site ?? '')) ? String(sh.site).slice(0, 200) : '',   // the venue's own website
+    start: /^\d{2}:\d{2}$/.test(String(sh.start ?? '')) ? String(sh.start) : '', end: /^\d{2}:\d{2}$/.test(String(sh.end ?? '')) ? String(sh.end) : '',
     flyer: /^assets\/[\w./-]+\.(jpg|jpeg|png|webp)$/.test(String(sh.flyer ?? '')) ? String(sh.flyer) : '',   // an image on the site, shown in the email
   };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(show.date) || !show.venue) return json({ ok: false, error: 'A show needs a date (YYYY-MM-DD) and a venue.' }, 422, {});
@@ -84,7 +115,8 @@ async function announce(req, env, url) {
   } while (cursor);
 
   const origin = url.origin;
-  const sample = renderShowAlert(show, { site: env.SITE_URL, unsubscribeUrl: await unfollowUrl(origin, 'sample@example.com', env.UNSUBSCRIBE_SECRET) });
+  const cal = await icsUrl(origin, show, env.UNSUBSCRIBE_SECRET);
+  const sample = renderShowAlert(show, { site: env.SITE_URL, icsUrl: cal, unsubscribeUrl: await unfollowUrl(origin, 'sample@example.com', env.UNSUBSCRIBE_SECRET) });
   if (d.dryRun === true) return json({ ok: true, dryRun: true, recipients: emails.length, alreadyAnnounced: !!already, subject: sample.subject, html: sample.html, text: sample.text }, 200, {});
   if (!env.RESEND_API_KEY) return json({ ok: false, error: 'no RESEND_API_KEY' }, 503, {});
   if (!emails.length) return json({ ok: true, recipients: 0, sent: 0 }, 200, {});
@@ -96,7 +128,7 @@ async function announce(req, env, url) {
     const chunk = emails.slice(i, i + 100);
     const batch = await Promise.all(chunk.map(async to => {
       const unsub = await unfollowUrl(origin, to, env.UNSUBSCRIBE_SECRET);
-      const m = renderShowAlert(show, { site: env.SITE_URL, unsubscribeUrl: unsub });
+      const m = renderShowAlert(show, { site: env.SITE_URL, icsUrl: cal, unsubscribeUrl: unsub });
       return { from: env.FROM_EMAIL, to: [to], subject: m.subject, html: m.html, text: m.text,
         headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }, tags: [{ name: 'source', value: 'show_alert' }] };
     }));
@@ -130,7 +162,8 @@ export default {
 
     const url = new URL(req.url);
     if (path === '/unfollow' && (req.method === 'GET' || req.method === 'POST')) return unfollow(req, env, url);   // GET from the link, POST from a mail app's one-click unsubscribe
-    if (path === '/announce') return announce(req, env, url);   // protected by the bearer secret, not by origin
+    if (path === '/announce') return announce(req, env, url);
+    if (path === '/ics' && req.method === 'GET') return ics(env, url);   // signed links from the show alert   // protected by the bearer secret, not by origin
 
     if (req.method !== 'POST') return json({ ok: false, error: 'POST only' }, 405, h);
     if (!allowed) return json({ ok: false, error: 'origin' }, 403, h);
