@@ -1509,7 +1509,7 @@ html:has(#showsPanel[open]){overflow:hidden}
     </div>
     <!-- show alerts: the email is saved by the mailer (POST /follow). Hidden until FOLLOW is switched on in the script. -->
     <div class="follow fade" id="follow" hidden>
-      <div><b>Catch him live.</b><span>Leave your email and you'll hear when a show goes up. Nothing else.</span></div>
+      <div><b>See it live.</b><span>Leave your email and you'll hear when a show goes up. Nothing else.</span></div>
       <form id="followForm" data-follow novalidate>
         <input name="email" type="email" autocomplete="email" placeholder="you@email.com" aria-label="Your email" required>
         <label class="hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
@@ -1689,7 +1689,7 @@ html:has(#showsPanel[open]){overflow:hidden}
   <div class="sp-scroll">
     <div class="sp-view" id="spList">
       <p class="sp-kicker">Shows</p>
-      <h2 class="sp-title" id="spTitle">Catch him <em>live.</em></h2>
+      <h2 class="sp-title" id="spTitle">See it <em>live.</em></h2>
       <div class="sp-grid">
         <div class="sp-cal">
           <div class="sp-mh"><button type="button" id="spPrev" aria-label="Previous month">←</button><b id="spMonth" aria-live="polite"></b><button type="button" id="spNext" aria-label="Next month">→</button></div>
@@ -1812,7 +1812,7 @@ const AUDIO = {
   crackle: 'assets/audio/needle-drop.mp3',   // generated locally, ours to ship
 };
 
-// Show alerts ("Catch him live", under the demos): visitors leave an email and the mailer keeps the list.
+// Show alerts ("See it live", under the demos): visitors leave an email and the mailer keeps the list.
 // Someone has to actually write to that list when a date goes up, so switch it off (false) if nobody will.
 const FOLLOW = true;
 
@@ -3154,7 +3154,7 @@ const ROOMS = {
                 where: 'Tell Kyle the schedule and he will fit the music to it.' },
 };
 
-// ── "Upcoming shows" list by the Catch him live box (same filtered list as the liner notes) ──
+// ── "Upcoming shows" list by the See it live box (same filtered list as the liner notes) ──
 (function showList() {
   const ol = $('#showList'), none = $('#showNone');
   if (!ol) return;

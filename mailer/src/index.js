@@ -1,6 +1,6 @@
 // Booking mailer for sweetbabemusic.com. The form POSTs JSON here; this sends Kyle a styled email via Resend.
 // Also serves /plays, the footer's visit count (KV binding STATS).
-// And /follow, the "Catch him live" list: one KV entry per email (key fan:<email>), so Kyle can write when a date goes up.
+// And /follow, the "See it live" list: one KV entry per email (key fan:<email>), so Kyle can write when a date goes up.
 //   See the list:  npx wrangler kv key list --binding STATS --prefix fan: --remote
 // Show alerts: POST /announce (bearer ANNOUNCE_SECRET) mails one public show to every fan:; GET /unfollow?e=&t= is the signed unsubscribe link (UNSUBSCRIBE_SECRET).
 // Secrets: RESEND_API_KEY, ANNOUNCE_SECRET, UNSUBSCRIBE_SECRET, BOOKING_TO (who gets the bookings), and optional BCC_EMAIL for a hidden copy (wrangler secret put …). Vars in wrangler.jsonc.
