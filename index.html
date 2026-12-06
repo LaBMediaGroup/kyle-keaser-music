@@ -1820,7 +1820,8 @@ const FOLLOW = true;
 //   room: a key of ROOMS (address, Map, Reserve and the write-up in the show's details), optional
 //   start / end: 'HH:MM' 24-hour, optional; they give the "Add to calendar" button
 //   flyer: an image in assets/ (4:5), optional; shown in the Shows panel, its details and the Upcoming list
-//   Public, upcoming shows go in the liner notes, the "Upcoming shows" list and the "Next show" pill, and drop off once the day has passed.
+//   Public, upcoming shows go in the liner notes, the Upcoming list, the Shows panel, the corner calendar page and the Next show pill.
+//   Each one drops off when it ends (its end time, or midnight if it has none) and the next show takes its place on its own.
 const SHOWS = [
   { date:'2026-11-13', time:'8:30 pm', venue:'Eagles Club', city:'Rochester', short:'Rochester Eagles', room:'eagles', public:true },   // on the Rochester Eagles' own calendar (past)
   { date:'2026-12-12', time:'6–9 pm', start:'18:00', end:'21:00', venue:'The Baldwin', city:'Shelby Twp', short:'The Baldwin', room:'baldwin', act:'solo', flyer:'assets/baldwin-kyle-flyer.jpg', public:true },   // Kyle told Bobby Dec 5; not on the Baldwin's own Nov 24 schedule
@@ -2408,12 +2409,22 @@ function hideGrabHint() {
 // shows + clips in the liner notes
 const showDay = s => { const [y, m, d] = s.date.split('-').map(Number); return new Date(y, m - 1, d); };
 const today = (() => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); })();
-const upcoming = SHOWS.filter(s => s.public === true && showDay(s) >= today).sort((a, b) => showDay(a) - showDay(b));
+// a show stays up until it ends: its end time (a set that runs past midnight counts into the next day), or the end of its day
+const showEnd = s => {
+  const d = showDay(s), [h, m] = (s.end || '23:59').split(':').map(Number);
+  d.setHours(h, m, 59);
+  if (s.start && s.end && s.end < s.start) d.setDate(d.getDate() + 1);
+  return d;
+};
+const upcoming = SHOWS.filter(s => s.public === true && showEnd(s) > new Date()).sort((a, b) => showDay(a) - showDay(b));
+// a page left open (a phone tab) re-checks when you come back to it, so a show that has ended gives way to the next one
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && upcoming.length && showEnd(upcoming[0]) <= new Date()) location.reload(); });
 const niceDay = s => showDay(s).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 if (upcoming.length) {
   $('#dates').innerHTML = '<ol class="tracks">' + upcoming.map(s => `<li><b>${esc(s.venue)}</b><small>${esc(niceDay(s))}${s.time ? ', ' + esc(s.time) : ''}${s.city ? ' · ' + esc(s.city) : ''}</small></li>`).join('') + '</ol>';
   const s = upcoming[0], pill = $('#nextShow');
-  pill.innerHTML = `<i aria-hidden="true"></i><span>Next show</span><b>${esc(niceDay(s))} · ${esc(s.short || s.venue)}</b>`;
+  const tonight = +showDay(s) === +today;
+  pill.innerHTML = `<i aria-hidden="true"></i><span>${tonight ? 'Tonight' : 'Next show'}</span><b>${tonight ? esc(s.time || 'Tonight') : esc(niceDay(s))} · ${esc(s.short || s.venue)}</b>`;
   pill.hidden = false;
   pill.addEventListener('click', () => { if (window.openShows) window.openShows(pill, 0); else if (s.room && window.openRoomKey) window.openRoomKey(s.room); });
 }
@@ -3214,7 +3225,7 @@ const ROOMS = {
   function fill(i) {
     const s = upcoming[i], r = ROOMS[s.room] || {};
     shown = i;
-    $('#spdKick').textContent = i === 0 ? 'Next show' : 'Coming up';
+    $('#spdKick').textContent = +showDay(s) === +today ? 'Tonight' : i === 0 ? 'Next show' : 'Coming up';
     $('#spdWhen').textContent = longDay(s) + (s.time ? ' · ' + s.time : '');
     $('#spdVenue').textContent = s.venue;
     const facts = [['Where', r.where || s.city], ['Who', ACT[s.act]]].filter(f => f[1]);
