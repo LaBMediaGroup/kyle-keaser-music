@@ -1387,7 +1387,7 @@ html:has(#showsPanel[open]){overflow:hidden}
         <label>Where<input name="venue" placeholder="Venue or city"></label>
       </div>
       <label>Anything else?<small>Optional</small><textarea name="msg" placeholder="The crowd, the room, songs you love…"></textarea></label>
-      <label class="hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+      <label class="hp" aria-hidden="true">Leave this empty<input name="sb_extra" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore></label>
       <div class="notice" id="notice" role="status"></div>
       <div class="form-foot">
         <p id="emailOut">Or email kylejameskeaser [at] gmail [dot] com</p>
@@ -1538,7 +1538,7 @@ html:has(#showsPanel[open]){overflow:hidden}
         <div><b>Hear when a date goes up.</b><span>Leave your email. Nothing else.</span></div>
         <form data-follow novalidate>
           <input name="email" type="email" autocomplete="email" placeholder="you@email.com" aria-label="Your email" required>
-          <label class="hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+          <label class="hp" aria-hidden="true">Leave this empty<input name="sb_extra" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore></label>
           <button class="btn btn-line" type="submit">Tell me</button>
         </form>
         <p class="f-note" role="status"></p>
@@ -1776,7 +1776,7 @@ function arriveBook() {
   line.getAnimations().forEach(x => x.cancel());
   line.animate([{ transform: 'scaleX(0)', opacity: 1 }, { offset: .25, transform: 'scaleX(1)', opacity: 1 }, { offset: .75, transform: 'scaleX(1)', opacity: 1 },
     { transform: 'scaleX(1)', opacity: 0 }], { duration: 2400, delay: 400, easing: 'cubic-bezier(.3,.8,.3,1)', fill: 'both' });
-  [...document.querySelectorAll('#form input:not([name=company]):not([type=radio]), #form textarea')].forEach((f, i) => f.animate([
+  [...document.querySelectorAll('#form input:not([name=sb_extra]):not([type=radio]), #form textarea')].forEach((f, i) => f.animate([
     { borderColor: 'rgba(242,238,223,.12)', boxShadow: '0 0 0 0 rgba(222,214,61,0)' },
     { offset: .35, borderColor: '#DED63D', boxShadow: '0 0 0 4px rgba(222,214,61,.14), 0 0 30px rgba(222,214,61,.18)' },
     { borderColor: 'rgba(242,238,223,.12)', boxShadow: '0 0 0 0 rgba(222,214,61,0)' }], { duration: 1300, delay: 120 + i * 80, easing: 'ease-out' }));
@@ -2723,7 +2723,7 @@ $('#form').addEventListener('submit', async e => {
 (function spins() {
   if (!MAILER_URL) return;
   const el = $('#spins'), out = $('#spinCount');
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Detroit' });   // the stats count Detroit days
   let counted = !counts;   // Bobby's and Kyle's phones, robots and test copies only read the number
   try { counted = counted || localStorage.getItem('sb-spun') === today; } catch {}
   if (isMe) el.title = 'This device isn\u2019t counted';

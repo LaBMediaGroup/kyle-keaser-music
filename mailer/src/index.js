@@ -234,8 +234,9 @@ export default {
     let d;
     try { d = await req.json(); } catch { return json({ ok: false, error: 'bad request' }, 400, h); }
 
-    // honeypot: people never see this field, bots fill it. Pretend it worked.
-    if (d.company) return json({ ok: true, saved: true }, 200, h);
+    // honeypot: people never see this field, bots fill it. Pretend it worked. It's called sb_extra, not something like
+    // "company", so browser autofill and password managers don't fill it for a real person (company: older copies of the page).
+    if (d.sb_extra || d.company) return json({ ok: true, saved: true }, 200, h);
 
     // show alerts: keep the email and the day it was left. Nothing else about the visitor is stored.
     if (path === '/follow') {
