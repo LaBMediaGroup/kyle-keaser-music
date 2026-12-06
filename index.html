@@ -1029,6 +1029,118 @@ html:has(#occView[open]){overflow:hidden}
 .flyer .f-btns{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:18px}
 .flyer .t-again{margin-top:0}
 
+/* ── Shows: a tear-off calendar page in the hero's corner (and "Shows" in the top bar) opens the shows panel ── */
+.caltab{position:absolute;top:max(18px,calc(env(safe-area-inset-top) + 10px));right:calc(var(--gut) - 6px);z-index:5;display:grid;justify-items:center;gap:8px;
+  appearance:none;border:0;background:none;padding:6px;margin:0;cursor:pointer;color:var(--paper);-webkit-tap-highlight-color:transparent}
+.caltab[hidden]{display:none}
+.ct-page{position:relative;display:grid;width:62px;border-radius:7px;background:var(--paper);color:var(--ink);overflow:hidden;rotate:-5deg;transform-origin:50% 0;
+  box-shadow:0 12px 26px rgba(0,0,0,.55),0 3px 0 -1px #cfc8b2,0 6px 0 -3px #b9b29c;transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.ct-mon{display:block;padding:10px 0 6px;text-align:center;font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--sun);
+  background:radial-gradient(circle at 28% 4px,#0b0a08 2.2px,transparent 2.8px),radial-gradient(circle at 72% 4px,#0b0a08 2.2px,transparent 2.8px),var(--ink-3)}
+.ct-day{display:block;text-align:center;font:italic 400 38px/1 var(--serif);padding:5px 0 9px;letter-spacing:-.02em}
+.caltab.none .ct-day{font-size:15px;font-style:normal;font-weight:600;letter-spacing:.06em;padding:14px 0 15px;color:var(--muted)}
+.ct-page::after{content:"";position:absolute;right:0;bottom:0;width:13px;height:13px;background:linear-gradient(135deg,var(--ink-2) 50%,#d6cfb9 50%);border-radius:0 0 7px 0;
+  box-shadow:-2px -2px 4px rgba(0,0,0,.12);transition:width .3s var(--ease),height .3s var(--ease)}
+.ct-dot{position:absolute;top:2px;right:0;width:10px;height:10px;border-radius:50%;background:var(--sun);animation:beat 1.8s ease-out infinite;z-index:1}
+.caltab.none .ct-dot{display:none}
+.ct-lbl{font:600 10.5px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--muted);transition:color .2s}
+.caltab:hover .ct-page,.caltab:focus-visible .ct-page{transform:translateY(-2px)}
+.caltab:hover .ct-page::after{width:20px;height:20px}
+.caltab:hover .ct-lbl,.caltab:focus-visible .ct-lbl{color:var(--sun)}
+.caltab:active .ct-page{transform:scale(.98)}
+.caltab:focus-visible{outline:none}
+@media (max-width:520px){.ct-page{width:54px}.ct-mon{font-size:10px;padding-top:9px}.ct-day{font-size:32px;padding:4px 0 8px}.ct-lbl{font-size:9.5px}.caltab{gap:6px}}
+@media (min-width:900px){.caltab{top:30px}.ct-page{width:80px}.ct-mon{font-size:12.5px;padding-top:12px}.ct-day{font-size:50px;padding:6px 0 12px}.ct-lbl{font-size:11.5px}}
+.bar .shows-link{display:inline-flex;align-items:center;gap:7px}
+.bar .shows-link i{width:6px;height:6px;border-radius:50%;background:var(--sun)}
+.bar .shows-link i[hidden]{display:none}
+@media (max-width:420px){.bar{gap:14px}.bar .notes-link{display:none}}
+
+.showsp{margin:auto;padding:0;border:1px solid var(--line);background:var(--ink-2);color:var(--paper);width:min(1000px,calc(100vw - 48px));max-width:none;
+  height:min(820px,calc(100dvh - 48px));max-height:none;border-radius:22px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.7)}
+.showsp::backdrop{background:rgba(6,5,4,.66);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.showsp[open]::backdrop{animation:fadeIn .5s ease both}
+.showsp.closing::backdrop{animation:spFadeOut .32s ease forwards}
+@keyframes spFadeOut{to{opacity:0}}
+html:has(#showsPanel[open]){overflow:hidden}
+.showsp [hidden]{display:none!important}
+.sp-scroll{position:relative;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:38px 44px 40px}
+.sp-x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--ink);color:var(--paper);font-size:17px;cursor:pointer;z-index:7}
+.sp-x:hover{border-color:var(--sun)}
+.sp-kicker{font:600 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--sun)}
+.sp-title{font:800 clamp(40px,6.4vw,62px)/1 var(--sans);letter-spacing:-.04em;margin-top:12px}
+.sp-title em{font:italic 400 1.04em/1 var(--serif);color:var(--sun);letter-spacing:-.01em}
+.sp-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:34px;margin-top:30px;align-items:start}
+.sp-cal{background:var(--ink-3);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px}
+.sp-mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.sp-mh b{font:italic 400 25px/1 var(--serif)}
+.sp-mh button{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--line);background:none;color:var(--paper);font-size:15px;cursor:pointer;transition:border-color .2s,opacity .2s}
+.sp-mh button:hover:not(:disabled){border-color:var(--sun)}
+.sp-mh button:disabled{opacity:.22;cursor:default}
+.sp-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.sp-days .wd{font:600 10px/1 var(--sans);letter-spacing:.12em;color:var(--muted);padding:6px 0 8px}
+.sp-days .d{aspect-ratio:1;display:grid;place-items:center;font:500 14px/1 var(--sans);color:var(--paper);border-radius:50%;border:0;background:none;padding:0}
+.sp-days .d.past{color:rgba(242,238,223,.26)}
+.sp-days .d.today{box-shadow:inset 0 0 0 1px rgba(242,238,223,.4)}
+.sp-days button.d{background:var(--sun);color:var(--ink);font-weight:800;cursor:pointer;transition:box-shadow .3s ease}
+.sp-days button.d:hover,.sp-days button.d.hl{box-shadow:0 0 0 4px rgba(222,214,61,.18)}
+.sp-cal-note{font-size:13px;color:var(--muted);margin-top:10px;text-align:center}
+.sp-cards{list-style:none;display:grid;gap:14px;margin:0;padding:0}
+.sp-card{width:100%;display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:20px;align-items:center;text-align:left;padding:14px 20px 14px 14px;border-radius:18px;
+  border:1px solid var(--line);background:rgba(242,238,223,.03);color:var(--paper);font:inherit;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.sp-card:hover,.sp-card.hl{border-color:rgba(222,214,61,.45);background:rgba(222,214,61,.06)}
+.sp-card:active{transform:scale(.985)}
+.sp-thumb{display:block;width:92px;aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:var(--paper);rotate:-2.5deg;box-shadow:0 10px 20px rgba(0,0,0,.5);transition:rotate .5s cubic-bezier(.22,1,.36,1)}
+.sp-card:hover .sp-thumb{rotate:0deg}
+.sp-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.sp-thumb.plain{display:grid;align-content:center;justify-items:center;color:var(--ink)}
+.sp-thumb.plain i{font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;font-style:normal;color:#8a7f60}
+.sp-thumb.plain em{font:italic 400 40px/1 var(--serif)}
+.sp-card .dt{display:block;font:italic 400 24px/1.05 var(--serif);color:var(--sun)}
+.sp-card b{display:block;font:800 22px/1.15 var(--sans);letter-spacing:-.02em;margin-top:5px}
+.sp-card small{display:block;color:var(--muted);font-size:14px;line-height:1.4;margin-top:5px}
+.sp-card .arr{font-style:normal;color:var(--sun);font-size:20px;transition:transform .25s var(--ease)}
+.sp-card:hover .arr{transform:translateX(4px)}
+.sp-none{color:var(--muted);font-size:16px;line-height:1.55;padding:18px 20px;border:1px dashed var(--line);border-radius:18px}
+.sp-none a{color:var(--sun)}
+.showsp .follow.sp-follow{margin-top:30px}
+.sp-detail{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:20px 44px;align-items:start}
+.sp-back{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--paper);font:600 14px/1 var(--sans);cursor:pointer;margin-bottom:6px}
+.sp-back:hover{border-color:var(--sun);color:var(--sun)}
+.sp-flyer{margin:0;border-radius:5px;overflow:hidden;background:var(--paper);box-shadow:0 26px 60px rgba(0,0,0,.6);cursor:zoom-in;transform-origin:0 0}
+.sp-flyer img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.sp-detail.noflyer{grid-template-columns:1fr}
+.sp-info .when{font:italic 400 clamp(24px,3vw,30px)/1.1 var(--serif);color:var(--sun);margin-top:12px}
+.sp-info h3{font:800 clamp(36px,5vw,52px)/1 var(--sans);letter-spacing:-.035em;margin-top:8px}
+.sp-facts{list-style:none;margin:20px 0 0;padding:0;border-top:1px dashed var(--line)}
+.sp-facts li{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);font-size:15.5px;line-height:1.45}
+.sp-facts span{font:600 11px/1.6 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.sp-body{color:var(--muted);font-size:15.5px;line-height:1.55;margin-top:16px}
+.sp-info .rc-links{margin-top:22px}
+.sp-info .rc-links .chips{flex-wrap:wrap}
+.sp-info .rc-links .chip{min-width:130px}
+.sp-zoom{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:rgba(6,5,4,0);cursor:zoom-out;transition:background .35s ease}
+.sp-zoom.on{background:rgba(6,5,4,.93)}
+.sp-zoom img{max-width:100%;max-height:100%;border-radius:4px;box-shadow:0 30px 80px rgba(0,0,0,.7);transform-origin:0 0}
+@media (max-width:760px){
+  .showsp{width:100%;height:100dvh;border-radius:0;border:0}
+  .sp-scroll{padding:calc(env(safe-area-inset-top) + 66px) 20px calc(env(safe-area-inset-bottom) + 32px)}
+  .sp-grid{grid-template-columns:1fr;gap:22px;margin-top:24px}
+  .sp-card{grid-template-columns:76px minmax(0,1fr) auto;gap:16px;padding:12px 14px 12px 12px}
+  .sp-thumb{width:76px}
+  .sp-card .dt{font-size:21px}.sp-card b{font-size:19px}
+  .sp-detail{grid-template-columns:1fr;gap:18px}
+  .sp-flyer{width:min(100%,340px);justify-self:center}
+}
+/* the Upcoming list on the page opens a show's details */
+.show-list li{display:block;padding:0}
+.sl-open{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:14px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.sl-open .d{grid-row:span 2}
+.sl-open .more{grid-row:span 2;grid-column:3;display:flex;align-items:center;gap:12px;color:var(--sun);font-size:14px;white-space:nowrap}
+.sl-open .more img{width:40px;aspect-ratio:4/5;object-fit:cover;border-radius:3px;rotate:4deg;box-shadow:0 6px 14px rgba(0,0,0,.5);transition:rotate .3s cubic-bezier(.3,1.6,.5,1)}
+.sl-open:hover .more img{rotate:0deg}
+.sl-open:hover b{color:var(--sun)}
+
 /* ── show alerts: leave an email, hear when a date goes up ── */
 .shows{margin-top:clamp(40px,6vw,64px);max-width:760px}
 .shows h3{font:600 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
@@ -1244,6 +1356,7 @@ html:has(#occView[open]){overflow:hidden}
 <header class="bar" id="bar">
   <a class="mark" href="#top"><img src="assets/logo.jpg" alt="" width="30" height="30">Sweet Babe</a>
   <button class="stopmusic" type="button" hidden>Stop</button>
+  <a class="link shows-link" href="#shows" id="barShows">Shows<i aria-hidden="true" hidden></i></a>
   <a class="link notes-link" href="#notes">Liner notes</a>
   <a class="btn btn-sun" href="#book">Book</a>
 </header>
@@ -1252,6 +1365,8 @@ html:has(#occView[open]){overflow:hidden}
 
 <section class="hero" id="hero">
   <div class="beam" aria-hidden="true"></div>
+  <!-- Shows: the next date on a tear-off calendar page; opens the shows panel -->
+  <button class="caltab rise d2" id="calTab" type="button" aria-haspopup="dialog" hidden><i class="ct-dot" aria-hidden="true"></i><span class="ct-page" aria-hidden="true"><span class="ct-mon"></span><span class="ct-day"></span></span><span class="ct-lbl">Shows</span></button>
   <div class="hero-inner">
     <h1>Sweet Babe, live music by Kyle Keaser</h1>
     <div class="turntable">
@@ -1393,7 +1508,7 @@ html:has(#occView[open]){overflow:hidden}
     <!-- show alerts: the email is saved by the mailer (POST /follow). Hidden until FOLLOW is switched on in the script. -->
     <div class="follow fade" id="follow" hidden>
       <div><b>Catch him live.</b><span>Leave your email and you'll hear when a show goes up. Nothing else.</span></div>
-      <form id="followForm" novalidate>
+      <form id="followForm" data-follow novalidate>
         <input name="email" type="email" autocomplete="email" placeholder="you@email.com" aria-label="Your email" required>
         <label class="hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
         <button class="btn btn-line" type="submit">Tell me</button>
@@ -1566,6 +1681,46 @@ html:has(#occView[open]){overflow:hidden}
   <div class="rc-dots" id="roomDots" aria-hidden="true"></div>
 </dialog>
 
+<!-- SHOWS: calendar, flyers and each show's details. Filled from SHOWS (public, upcoming only). -->
+<dialog class="showsp" id="showsPanel" aria-labelledby="spTitle">
+  <button class="sp-x" type="button" aria-label="Close" data-spclose>✕</button>
+  <div class="sp-scroll">
+    <div class="sp-view" id="spList">
+      <p class="sp-kicker">Shows</p>
+      <h2 class="sp-title" id="spTitle">Catch him <em>live.</em></h2>
+      <div class="sp-grid">
+        <div class="sp-cal">
+          <div class="sp-mh"><button type="button" id="spPrev" aria-label="Previous month">←</button><b id="spMonth" aria-live="polite"></b><button type="button" id="spNext" aria-label="Next month">→</button></div>
+          <div class="sp-days" id="spDays"></div>
+          <p class="sp-cal-note" id="spCalNote"></p>
+        </div>
+        <ol class="sp-cards" id="spCards"></ol>
+      </div>
+      <div class="follow sp-follow" hidden>
+        <div><b>Hear when a date goes up.</b><span>Leave your email. Nothing else.</span></div>
+        <form data-follow novalidate>
+          <input name="email" type="email" autocomplete="email" placeholder="you@email.com" aria-label="Your email" required>
+          <label class="hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+          <button class="btn btn-line" type="submit">Tell me</button>
+        </form>
+        <p class="f-note" role="status"></p>
+      </div>
+    </div>
+    <div class="sp-view sp-detail" id="spDetail" hidden>
+      <button class="sp-back" type="button" id="spBack">← All shows</button>
+      <figure class="sp-flyer" id="spdFlyer"><img alt="" width="1080" height="1350"></figure>
+      <div class="sp-info">
+        <p class="sp-kicker" id="spdKick">Next show</p>
+        <p class="when" id="spdWhen"></p>
+        <h3 id="spdVenue"></h3>
+        <ul class="sp-facts" id="spdFacts"></ul>
+        <p class="sp-body" id="spdBody"></p>
+        <div class="rc-links" id="spdLinks"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <!-- LINER NOTES: the back of the sleeve -->
 <section class="sleeve" id="notes" aria-label="Liner notes">
   <div class="top"><span>Liner notes</span><button class="stopmusic" type="button" hidden>Stop</button><a class="close" href="#more" id="closeNotes">Close <span aria-hidden="true">✕</span></a></div>
@@ -1662,11 +1817,13 @@ const FOLLOW = true;
 // Shows: only entries marked public:true are ever shown on the site (or announced by email). Leave public off, or set it
 // to false, for private bookings (weddings, parties): they must never appear here.
 //   date: 'YYYY-MM-DD'   public: true to publish   act: 'solo' (Kyle Keaser) or 'band' (Sweet Babe), optional
-//   room: a key of ROOMS (gives the "Map" link and the banner card the "Next show" pill opens), optional
+//   room: a key of ROOMS (address, Map, Reserve and the write-up in the show's details), optional
+//   start / end: 'HH:MM' 24-hour, optional; they give the "Add to calendar" button
+//   flyer: an image in assets/ (4:5), optional; shown in the Shows panel, its details and the Upcoming list
 //   Public, upcoming shows go in the liner notes, the "Upcoming shows" list and the "Next show" pill, and drop off once the day has passed.
 const SHOWS = [
   { date:'2026-11-13', time:'8:30 pm', venue:'Eagles Club', city:'Rochester', short:'Rochester Eagles', room:'eagles', public:true },   // on the Rochester Eagles' own calendar (past)
-  { date:'2026-12-12', time:'6–9 pm', venue:'The Baldwin', city:'Shelby Twp', short:'The Baldwin', room:'baldwin', act:'solo', public:true },   // Kyle told Bobby Dec 5; not on the Baldwin's own Nov 24 schedule
+  { date:'2026-12-12', time:'6–9 pm', start:'18:00', end:'21:00', venue:'The Baldwin', city:'Shelby Twp', short:'The Baldwin', room:'baldwin', act:'solo', flyer:'assets/baldwin-kyle-flyer.jpg', public:true },   // Kyle told Bobby Dec 5; not on the Baldwin's own Nov 24 schedule
 ];
 
 // Live clips for the home page. Put the .mp4 (and a .jpg still with the same name) in assets/videos/.
@@ -2258,7 +2415,7 @@ if (upcoming.length) {
   const s = upcoming[0], pill = $('#nextShow');
   pill.innerHTML = `<i aria-hidden="true"></i><span>Next show</span><b>${esc(niceDay(s))} · ${esc(s.short || s.venue)}</b>`;
   pill.hidden = false;
-  pill.addEventListener('click', () => { if (s.room && window.openRoomKey) window.openRoomKey(s.room); else location.hash = '#notes'; });
+  pill.addEventListener('click', () => { if (window.openShows) window.openShows(pill, 0); else if (s.room && window.openRoomKey) window.openRoomKey(s.room); });
 }
 if (VIDEOS.length) {
   const clipsEl = $('#clips');
@@ -2833,10 +2990,11 @@ $('#form').addEventListener('submit', async e => {
 
 // ── show alerts: an email saved by the mailer, so Kyle can tell people when a date goes up ──
 (function follow() {
-  const box = $('#follow'), form = $('#followForm'), note = $('#followNote');
   if (!FOLLOW || !MAILER_URL) return;
-  box.hidden = false;
+  document.querySelectorAll('.follow').forEach(b => { b.hidden = false; });
   const fallback = 'Couldn\'t save that just now. Dates also go up on <a href="https://instagram.com/sweetbabe_music" target="_blank" rel="noopener">@sweetbabe_music</a>.';
+  document.querySelectorAll('form[data-follow]').forEach(form => {
+  const box = form.closest('.follow'), note = box.querySelector('.f-note');
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(form)), btn = form.querySelector('button');
@@ -2848,6 +3006,7 @@ $('#form').addEventListener('submit', async e => {
       if (!(r.ok && out.ok && out.saved)) throw 0;
       box.classList.add('done'); note.textContent = 'You\'re on the list. See you at the next one. ♪';
     } catch { btn.disabled = false; btn.textContent = 'Tell me'; note.innerHTML = fallback; }
+  });
   });
 })();
 
@@ -2972,14 +3131,211 @@ const ROOMS = {
   const ol = $('#showList'), none = $('#showNone');
   if (!ol) return;
   if (!upcoming.length) { none.hidden = false; return; }
-  const PIN = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-1px;margin-right:3px"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>';
-  ol.innerHTML = upcoming.map(s => {
-    const r = s.room && ROOMS[s.room];
+  ol.innerHTML = upcoming.map((s, i) => {
     const act = s.act === 'solo' ? 'Kyle solo' : s.act === 'band' ? 'Sweet Babe, full band' : '';
     const bits = [s.time, s.city, act].filter(Boolean).map(esc).join(' · ');
-    const map = r && r.map ? ` <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.map)}" target="_blank" rel="noopener">${PIN}Map</a>` : '';
-    return `<li><span class="d">${esc(niceDay(s))}</span><b>${esc(s.venue)}</b><small>${bits}${map}</small></li>`;
+    const more = `<span class="more">${s.flyer ? `<img src="${esc(s.flyer)}" alt="" loading="lazy">` : ''}Details →</span>`;
+    return `<li><button class="sl-open" type="button" data-i="${i}" aria-haspopup="dialog"><span class="d">${esc(niceDay(s))}</span><b>${esc(s.venue)}</b><small>${bits}</small>${more}</button></li>`;
   }).join('');
+  ol.addEventListener('click', e => { const b = e.target.closest('.sl-open'); if (b && window.openShows) window.openShows(b, +b.dataset.i); });
+})();
+
+// ── Shows panel: the calendar page in the corner, "Shows" in the bar, the Next show pill or any show in the
+//    Upcoming list opens it. It fades up quietly while the page dims behind it. ──
+(function showsPanel() {
+  const dlg = $('#showsPanel'), tab = $('#calTab'), barLink = $('#barShows'), scroller = dlg && dlg.querySelector('.sp-scroll');
+  if (!dlg || !dlg.showModal) return;
+  const ACT = { solo: 'Kyle Keaser, solo', band: 'Sweet Babe, full band' };
+  const mon = d => d.toLocaleDateString('en-US', { month: 'short' });
+  const longDay = s => showDay(s).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const small = () => matchMedia('(max-width:760px)').matches;
+  const nx = upcoming[0];
+
+  // the corner page and the bar link
+  tab.querySelector('.ct-mon').textContent = mon(nx ? showDay(nx) : today);
+  tab.querySelector('.ct-day').textContent = nx ? showDay(nx).getDate() : 'Soon';
+  tab.classList.toggle('none', !nx);
+  tab.setAttribute('aria-label', nx ? `Shows. Next: ${niceDay(nx)} at ${nx.venue}` : 'Shows');
+  tab.hidden = false;
+  barLink.querySelector('i').hidden = !nx;
+
+  // calendar: opens on the month of the next show; show days are sun dots you can tap
+  const first = d => new Date(d.getFullYear(), d.getMonth(), 1);
+  const minMonth = first(today), maxMonth = new Date(today.getFullYear() + 1, today.getMonth(), 1);
+  let month = first(nx ? showDay(nx) : today);
+  function drawCal(dir = 0) {
+    $('#spMonth').textContent = month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    $('#spPrev').disabled = month <= minMonth; $('#spNext').disabled = month >= maxMonth;
+    const y = month.getFullYear(), m = month.getMonth(), days = new Date(y, m + 1, 0).getDate();
+    let h = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(c => `<span class="wd" aria-hidden="true">${c}</span>`).join('') + '<span></span>'.repeat(month.getDay());
+    for (let n = 1; n <= days; n++) {
+      const d = new Date(y, m, n), i = upcoming.findIndex(s => +showDay(s) === +d);
+      const cls = 'd' + (d < today ? ' past' : '') + (+d === +today ? ' today' : '');
+      h += i >= 0 ? `<button type="button" class="${cls}" data-i="${i}" aria-label="${esc(niceDay(upcoming[i]))}, ${esc(upcoming[i].venue)}">${n}</button>` : `<span class="${cls}">${n}</span>`;
+    }
+    const g = $('#spDays'); g.innerHTML = h;
+    const count = upcoming.filter(s => showDay(s).getMonth() === m && showDay(s).getFullYear() === y).length;
+    $('#spCalNote').textContent = count ? `${count} show${count > 1 ? 's' : ''} this month` : 'Nothing up this month yet.';
+    if (dir && !reduce) g.animate([{ opacity: 0, transform: `translateX(${dir * 10}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+  }
+  $('#spPrev').addEventListener('click', () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); drawCal(-1); });
+  $('#spNext').addEventListener('click', () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); drawCal(1); });
+
+  // the flyer cards
+  const thumb = s => s.flyer ? `<span class="sp-thumb"><img src="${esc(s.flyer)}" alt="" loading="lazy"></span>`
+    : `<span class="sp-thumb plain" aria-hidden="true"><i>${mon(showDay(s))}</i><em>${showDay(s).getDate()}</em></span>`;
+  $('#spCards').innerHTML = upcoming.length ? upcoming.map((s, i) => {
+    const bits = [s.time, s.city, s.act === 'solo' ? 'Kyle solo' : s.act === 'band' ? 'Full band' : ''].filter(Boolean).map(esc).join(' · ');
+    return `<li><button class="sp-card" type="button" data-i="${i}">${thumb(s)}<span><span class="dt">${esc(niceDay(s))}</span><b>${esc(s.venue)}</b><small>${bits}</small></span><i class="arr" aria-hidden="true">→</i></button></li>`;
+  }).join('') : `<li class="sp-none">No dates are up right now. New ones go up here and on <a href="https://instagram.com/sweetbabe_music" target="_blank" rel="noopener">@sweetbabe_music</a> as they're booked.</li>`;
+  // a card and its day light up together
+  const pair = (i, on) => dlg.querySelectorAll(`[data-i="${i}"]`).forEach(el => el.classList.toggle('hl', on));
+  $('#spList').addEventListener('pointerover', e => { const el = e.target.closest('[data-i]'); if (el) pair(el.dataset.i, true); });
+  $('#spList').addEventListener('pointerout', e => { const el = e.target.closest('[data-i]'); if (el) pair(el.dataset.i, false); });
+
+  // a show's details
+  const icsTime = t => t.replace(':', '') + '00';
+  const icsEsc = v => String(v).replace(/[\\,;]/g, m => '\\' + m);
+  function icsUrl(s) {
+    const r = ROOMS[s.room] || {}, d = s.date.replace(/-/g, '');
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sweet Babe//Shows//EN', 'BEGIN:VEVENT',
+      `UID:${s.date}-${s.room || 'show'}@sweetbabemusic.com`, `DTSTAMP:${stamp}`, `DTSTART:${d}T${icsTime(s.start)}`,
+      s.end ? `DTEND:${d}T${icsTime(s.end)}` : '',
+      `SUMMARY:${icsEsc((s.act === 'band' ? 'Sweet Babe' : 'Kyle Keaser') + ' live at ' + s.venue)}`,
+      `LOCATION:${icsEsc(r.where ? s.venue + ', ' + r.where : s.venue)}`, 'URL:https://sweetbabemusic.com/#shows', 'END:VEVENT', 'END:VCALENDAR'];
+    return URL.createObjectURL(new Blob([lines.filter(Boolean).join('\r\n')], { type: 'text/calendar' }));
+  }
+  const CAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+  const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
+  const GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg>';
+  const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+  let shown = -1;
+  function fill(i) {
+    const s = upcoming[i], r = ROOMS[s.room] || {};
+    shown = i;
+    $('#spdKick').textContent = i === 0 ? 'Next show' : 'Coming up';
+    $('#spdWhen').textContent = longDay(s) + (s.time ? ' · ' + s.time : '');
+    $('#spdVenue').textContent = s.venue;
+    const facts = [['Where', r.where || s.city], ['Who', ACT[s.act]]].filter(f => f[1]);
+    $('#spdFacts').innerHTML = facts.map(([k, v]) => `<li><span>${k}</span>${esc(v)}</li>`).join('');
+    $('#spdBody').textContent = r.body || '';
+    const fl = $('#spdFlyer');
+    fl.hidden = !s.flyer; $('#spDetail').classList.toggle('noflyer', !s.flyer);
+    if (s.flyer) { fl.querySelector('img').src = s.flyer; fl.querySelector('img').alt = `Flyer: ${ACT[s.act] || 'Kyle Keaser'} at ${s.venue}, ${longDay(s)}${s.time ? ', ' + s.time : ''}`; }
+    const chips = [];
+    if (s.start) chips.push(`<a class="chip" href="${icsUrl(s)}" download="kyle-keaser-${s.date}.ics">${CAL}<span>Add to calendar</span></a>`);
+    if (r.map) chips.push(`<a class="chip" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.map)}" target="_blank" rel="noopener">${PIN}<span>Map</span></a>`);
+    (r.links || []).forEach(([label, href]) => chips.push(`<a class="chip" href="${href}" target="_blank" rel="noopener">${GLOBE}<span>${esc(label)}</span></a>`));
+    if (!r.links && r.site) chips.push(`<a class="chip" href="${r.site}" target="_blank" rel="noopener">${GLOBE}<span>Website</span></a>`);
+    $('#spdLinks').innerHTML = `<div class="chips">${chips.join('')}</div><a class="go" href="#book" data-spclose data-book><span>Book Kyle for your own date</span><i>${ARROW}</i></a>`;
+  }
+
+  // switching between the list and a show: the list slides away and the card's flyer flies up into place
+  const kids = el => [...el.children].filter(c => !c.hidden && c.id !== 'spdFlyer');
+  function stagger(el, dx = 0, delay = 0) {
+    if (reduce) return;
+    kids(el).forEach((c, n) => c.animate([{ opacity: 0, transform: `translate(${dx}px,6px)` }, { opacity: 1, transform: 'none' }],
+      { duration: 520, delay: delay + n * 45, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+  }
+  function flyFrom(rect) {
+    const fl = $('#spdFlyer'); if (!rect || fl.hidden || reduce) return;
+    const last = fl.getBoundingClientRect(); if (!last.width) return;
+    fl.animate([{ transform: `translate(${rect.left - last.left}px,${rect.top - last.top}px) scale(${rect.width / last.width})` }, { transform: 'none' }],
+      { duration: 640, easing: 'cubic-bezier(.22,1,.36,1)' });
+  }
+  let busy = false;
+  function go(view, i) {
+    if (busy) return;
+    const L = $('#spList'), D = $('#spDetail'), toDetail = view === 'detail';
+    const from = toDetail ? dlg.querySelector(`.sp-card[data-i="${i}"] .sp-thumb`) : null, rect = from && from.getBoundingClientRect();
+    if (toDetail) fill(i);
+    const out = toDetail ? L : D, inn = toDetail ? D : L;
+    const swap = () => {
+      out.hidden = true; inn.hidden = false; scroller.scrollTop = 0; busy = false;
+      stagger(inn, toDetail ? 10 : -10, toDetail ? 60 : 0);
+      if (toDetail) flyFrom(rect);
+      (toDetail ? $('#spBack') : dlg.querySelector(`.sp-card[data-i="${shown}"]`) || $('#spPrev')).focus({ preventScroll: true });
+    };
+    if (reduce) return swap();
+    busy = true;
+    out.animate([{ opacity: 1 }, { opacity: 0, transform: `translateX(${toDetail ? -10 : 10}px)` }], { duration: 200, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = swap;
+  }
+  dlg.addEventListener('click', e => {
+    const pick = e.target.closest('.sp-card, #spDays button');
+    if (pick) return go('detail', +pick.dataset.i);
+    if (e.target.closest('#spBack')) return go('list');
+    if (e.target.closest('#spdFlyer')) return zoom();
+    const shut = e.target.closest('[data-spclose]');
+    if (shut) { if (shut.hasAttribute('data-book')) { e.preventDefault(); close(() => { location.hash = '#book'; }); } else close(); return; }
+    if (e.target === dlg) close();
+  });
+
+  // tap the flyer to see it big
+  function zoom() {
+    const fl = $('#spdFlyer'), r = fl.getBoundingClientRect();
+    const z = document.createElement('div'); z.className = 'sp-zoom';
+    z.innerHTML = `<img src="${fl.querySelector('img').src}" alt="${esc(fl.querySelector('img').alt)}">`;
+    dlg.appendChild(z);
+    const img = z.querySelector('img');
+    const fly = back => { const b = img.getBoundingClientRect(), t = `translate(${r.left - b.left}px,${r.top - b.top}px) scale(${r.width / b.width})`;
+      return img.animate(back ? [{ transform: 'none' }, { transform: t }] : [{ transform: t }, { transform: 'none' }], { duration: back ? 300 : 460, easing: back ? 'cubic-bezier(.4,0,.6,1)' : 'cubic-bezier(.2,.9,.25,1)' }); };
+    const shut = () => { if (z.dataset.out) return; z.dataset.out = 1; z.classList.remove('on'); if (reduce) return z.remove(); fly(true).onfinish = () => z.remove(); };
+    z.addEventListener('click', shut); z.shut = shut;
+    requestAnimationFrame(() => { z.classList.add('on'); if (!reduce) img.decode().catch(() => {}).then(() => fly(false)); });
+  }
+
+  // open and close: a calm fade with a few pixels of rise, and a very soft paper sound
+  let opener = null, closing = false;
+  const onScreen = el => { if (!el) return false; const b = el.getBoundingClientRect(); return b.width > 0 && b.bottom > 0 && b.top < innerHeight; };
+  function paperSound() {
+    try {
+      if (!ensureCtx()) return;
+      if (actx.state !== 'running') actx.resume();
+      // a soft paper brush: filtered noise that swells in and fades, kept very low
+      const len = .42, buf = actx.createBuffer(1, Math.floor(actx.sampleRate * len), actx.sampleRate), ch = buf.getChannelData(0);
+      for (let n = 0; n < ch.length; n++) ch[n] = Math.random() * 2 - 1;
+      const src = actx.createBufferSource(), lp = actx.createBiquadFilter(), g = actx.createGain(), t = actx.currentTime + .02;
+      src.buffer = buf; lp.type = 'lowpass'; lp.Q.value = .3;
+      lp.frequency.setValueAtTime(700, t); lp.frequency.linearRampToValueAtTime(1500, t + .16); lp.frequency.linearRampToValueAtTime(500, t + len);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.035, t + .12); g.gain.exponentialRampToValueAtTime(.0005, t + len);
+      src.connect(lp).connect(g).connect(fxGain); src.start(t); src.stop(t + len);
+    } catch {}
+  }
+  function open(from, i = null) {
+    if (dlg.open) return;
+    opener = from && onScreen(from) ? from : null;
+    drawCal(); month = first(i != null ? showDay(upcoming[i]) : nx ? showDay(nx) : today); drawCal();
+    if (i != null) fill(i);
+    $('#spList').hidden = i != null; $('#spDetail').hidden = i == null;
+    dlg.showModal(); scroller.scrollTop = 0;
+    paperSound();
+    if (reduce) return;
+    dlg.animate([{ opacity: 0, transform: 'translateY(14px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.22,1,.36,1)' });
+    const view = i != null ? $('#spDetail') : $('#spList');
+    stagger(view, 0, 120);
+    if (i != null) { const fl = $('#spdFlyer'); if (!fl.hidden) fl.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 140, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }); }
+  }
+  function close(after) {
+    if (!dlg.open || closing) return;
+    const z = dlg.querySelector('.sp-zoom'); if (z && !after) return z.shut();
+    closing = true;
+    const done = () => {
+      dlg.getAnimations().forEach(a => a.cancel()); dlg.classList.remove('closing'); dlg.close(); closing = false;
+      if (opener) opener.focus({ preventScroll: true });
+      dlg.querySelector('.sp-zoom')?.remove();
+      if (after) after();
+    };
+    if (reduce) return done();
+    dlg.classList.add('closing');
+    dlg.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(8px) scale(.99)' }], { duration: 280, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = done;
+  }
+  dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  window.openShows = open;
+  tab.addEventListener('click', () => open(tab));
+  barLink.addEventListener('click', e => { e.preventDefault(); open(barLink); });
+  if (location.hash === '#shows') setTimeout(() => open(null), 600);
+  addEventListener('hashchange', () => { if (location.hash === '#shows') open(null); });
 })();
 
 (function rooms() {
