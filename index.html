@@ -1,9 +1,8 @@
 <!DOCTYPE html>
 <!--
   SWEET BABE: Kyle Keaser, live acoustic music, Metro Detroit.
-  Home is quick: the record, one line about him, photos, listen, book.
-  "Liner notes" (#notes) is the back of the sleeve: lineup, rooms as a tracklist, credits.
-  It opens over the home page and works without scripts too (plain #notes link + CSS :target).
+  Home is quick: the record, one line about the act, photos, live clips, occasions, book.
+  Shows open in a panel (#shows); the band credits sit in the footer.
 
   FILES: index.html + assets/ (+ assets/videos/ once clips arrive, assets/audio/ for the record player).
   HOSTING: GitHub Pages, push this folder as-is. No build step. If the address changes (own domain),
@@ -11,9 +10,8 @@
 
   RECORD PLAYER: set AUDIO.song in the script to a file Kyle has said yes to. Until then the play
   button isn't shown and the record keeps its plain idle spin. Tap play: arm drops, record spins up,
-  needle crackle, song. Tap again (or Stop in the top bar / liner notes): arm lifts, record runs down.
+  needle crackle, song. Tap again (or Stop in the top bar): arm lifts, record runs down.
 
-  TO FILL IN: the credits rows (style, set length, PA) are commented out in the liner notes until Kyle answers.
   VIDEOS: drop .mp4 files (plus a .jpg still) into assets/videos/ and add one line per clip to VIDEOS in the script.
   Only add clips and audio Kyle has approved for the site.
 -->
@@ -65,7 +63,6 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden;overscroll-behavior-x:none;overscroll-behavior-y:contain}   /* y: our own pull-to-refresh (the dust cover) stands in for the browser's */
-html:has(#notes:target){overflow:hidden}
 body{background:var(--ink);color:var(--paper);font:400 17px/1.6 var(--sans);overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom;-webkit-font-smoothing:antialiased}
 img,video{display:block;max-width:100%}
 a{color:inherit}
@@ -160,7 +157,7 @@ section{position:relative}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes drop{from{transform:rotate(-28deg)}}
 .hero h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.who{font:600 13px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.who{font:500 15px/1 var(--sans);letter-spacing:.01em;color:var(--muted)}
 .tagline{font:italic 400 clamp(28px,5.6vw,48px)/1.08 var(--serif);max-width:18ch;margin:16px auto 30px}
 .tagline b{font-weight:400;color:var(--sun)}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
@@ -169,8 +166,8 @@ section{position:relative}
 .nextshow:hover{border-color:var(--sun);background:rgba(222,214,61,.12)}
 .nextshow[hidden]{display:none}
 @media (max-width:380px){.nextshow span{display:none}.nextshow{font-size:13.5px}}
-.nextshow i{width:8px;height:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 0 rgba(222,214,61,.6);animation:beat 1.8s ease-out infinite}
-.nextshow span{font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--sun)}
+.nextshow i{width:8px;height:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 0 rgba(222,214,61,.6);animation:beat 1.8s ease-out 1.2s 3}
+.nextshow span{font-weight:600;font-size:13px;letter-spacing:.01em;color:var(--sun)}
 .nextshow b{font-weight:600}
 @keyframes beat{0%{box-shadow:0 0 0 0 rgba(222,214,61,.55)}70%{box-shadow:0 0 0 9px rgba(222,214,61,0)}100%{box-shadow:0 0 0 0 rgba(222,214,61,0)}}
 .rise{animation:rise 1s var(--ease) .35s both}.rise.d1{animation-delay:.5s}.rise.d2{animation-delay:.65s}
@@ -284,31 +281,8 @@ section{position:relative}
   65%{transform:translateY(5px) rotate(1.2deg) scale(.99)}
   85%{transform:translateY(-1px) rotate(-.4deg)}
   100%{opacity:1;transform:none}}
-.notes-cta{display:flex;align-items:center;gap:18px;margin-top:clamp(36px,6vw,60px);margin-bottom:clamp(70px,11vw,120px);text-decoration:none;max-width:520px}
-.notes-cta .sleeve-ic{flex:none;width:58px;height:58px;position:relative;isolation:isolate;margin-right:14px}
-.notes-cta .sleeve-ic::before{content:"";position:absolute;inset:0;background:radial-gradient(circle closest-side,transparent 82.5%,var(--ink-3) 84%) center/100% no-repeat,url(assets/logo.jpg) center/84% no-repeat,var(--ink-3);border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 20px rgba(0,0,0,.45)}
-.notes-cta .sleeve-ic::after{content:"";position:absolute;inset:6px -14px 6px 18px;border-radius:50%;background:repeating-radial-gradient(circle,#0d0c0a 0 1.4px,#1a1712 1.4px 2.8px);box-shadow:0 0 0 1px rgba(242,238,223,.08);z-index:-1;transition:transform .5s var(--ease)}
-.notes-cta:hover .sleeve-ic::after{transform:translateX(10px) rotate(40deg)}
-.notes-cta b{display:block;font:800 22px/1.15 var(--sans);letter-spacing:-.02em}
-.notes-cta span{color:var(--muted);font-size:15px}
-.notes-cta:hover b{color:var(--sun)}
 
 /* listen */
-.listen{padding:clamp(70px,11vw,120px) 0;border-top:1px solid var(--line)}
-.listen .row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px}
-.listen a.bc{text-decoration:none;display:inline-flex;align-items:flex-end;gap:18px}
-.listen a.bc .big{transition:color .3s}
-.listen a.bc:hover .big{color:var(--sun)}
-.eq{display:flex;align-items:flex-end;gap:4px;height:.62em;font-size:clamp(40px,8.4vw,92px);padding-bottom:.08em}
-.eq i{width:6px;background:var(--sun);border-radius:2px;height:25%;animation:eq 1.1s ease-in-out infinite alternate}
-.eq.reactive i{height:.62em;animation:none;transform-origin:bottom;transform:scaleY(.25);will-change:transform}
-.eq i:nth-child(2){animation-delay:-.3s;animation-duration:.9s}.eq i:nth-child(3){animation-delay:-.6s;animation-duration:1.3s}.eq i:nth-child(4){animation-delay:-.2s;animation-duration:.8s}
-@keyframes eq{to{height:100%}}
-.listen .sub{color:var(--muted);margin-top:14px}
-.listen .sub a{color:var(--sun)}
-.ig{display:grid;gap:8px;font-size:15px}
-.ig a{color:var(--muted);text-decoration:none}
-.ig a:hover{color:var(--sun)}
 
 /* booking */
 .book{padding:clamp(80px,12vw,130px) 0;background:linear-gradient(180deg,var(--ink),var(--ink-2))}
@@ -350,7 +324,7 @@ section{position:relative}
 .rc-dots i{width:6px;height:6px;border-radius:50%;background:rgba(242,238,223,.22);transition:background .3s,transform .3s}
 .rc-dots i.on{background:var(--sun);transform:scale(1.3)}
 .rc-close:hover{color:var(--paper);border-color:var(--sun)}
-.rc-kicker{font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--sun)}
+.rc-kicker{font:500 14px/1 var(--sans);letter-spacing:.01em;color:var(--muted)}
 .rc-sign{margin:20px 0 4px;min-height:44px;display:flex;align-items:center}
 .rc-sign .v{cursor:default}
 /* Rochester Eagles 2634: their local logo, navy, white and gold (without their eagle drawing, which is theirs) */
@@ -440,7 +414,7 @@ section{position:relative}
 .t-note.n1{animation-delay:1.6s}.t-note.n2{animation-delay:2.2s;left:166px;font-size:16px}.t-note.n3{animation-delay:2.9s;left:140px;font-size:15px}.t-note.n4{animation-delay:3.5s;left:172px}
 @keyframes note{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:.95}100%{opacity:0;transform:translate(18px,-80px) rotate(18deg)}}
 .thanks-copy>*{animation:rise .8s var(--ease) both}
-.t-kicker{font:600 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--sun);animation-delay:.5s!important}
+.t-kicker{font:500 14px/1 var(--sans);letter-spacing:.01em;color:var(--muted);animation-delay:.5s!important}
 .t-title{font:italic 400 clamp(34px,5.4vw,50px)/1.05 var(--serif);margin-top:12px;animation-delay:.65s!important}
 .t-title span{color:var(--sun)}
 .t-body{color:var(--paper);font-size:17px;margin-top:14px;max-width:34ch;animation-delay:.8s!important}
@@ -466,7 +440,13 @@ textarea{min-height:110px;resize:vertical}
 
 footer{padding:70px 0 80px;text-align:center;border-top:1px solid var(--line);overflow:hidden}
 footer .sig{font:italic 400 clamp(64px,17vw,210px)/.85 var(--serif);color:var(--sun);letter-spacing:-.03em;white-space:nowrap}
-footer nav{display:flex;justify-content:center;gap:8px 22px;flex-wrap:wrap;margin-top:24px;font-size:14px}
+footer .band{display:flex;justify-content:center;gap:16px 44px;flex-wrap:wrap;margin-top:32px}
+footer .band div{display:grid;gap:6px}
+footer .band dt{color:var(--muted);font-size:13px}
+footer .band dd a{font:italic 400 24px/1 var(--serif);color:var(--paper);text-decoration:none;transition:color .2s}
+footer .band dd a:hover{color:var(--sun)}
+@media (max-width:420px){footer .band{gap:16px 24px}footer .band dd a{font-size:21px}}
+footer nav{display:flex;justify-content:center;gap:8px 22px;flex-wrap:wrap;margin-top:28px;font-size:14px}
 footer nav a{color:var(--muted);text-decoration:none}
 footer nav a:hover{color:var(--sun)}
 footer p{color:var(--muted);font-size:13px;margin-top:14px}
@@ -479,47 +459,12 @@ footer .spins b{display:inline-flex;font:600 13px/1 var(--sans);color:var(--pape
 .odo>span{display:flex;flex-direction:column;transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
 .odo>span>span{height:1em}
 
-/* ── liner notes: the back of the sleeve, opened over the home page ── */
-.sleeve{position:fixed;inset:0;z-index:80;background:var(--ink-2);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;display:none}
-.sleeve:target{display:block;animation:open .9s var(--ease) both}
-.sleeve.closing{animation:shut .55s var(--ease) both}
-@keyframes open{from{clip-path:circle(0 at var(--x,50%) var(--y,50%))}to{clip-path:circle(150% at var(--x,50%) var(--y,50%))}}
-@keyframes shut{from{clip-path:circle(150% at var(--x,50%) var(--y,50%))}to{clip-path:circle(0 at var(--x,50%) var(--y,50%))}}
-.sleeve .top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:12px var(--gut);padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(var(--ink-2) 60%,transparent)}
-.sleeve .top span{font:600 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
-.sleeve .close{display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--sans);text-decoration:none;padding:10px 14px;border:1px solid var(--line);border-radius:999px;transition:border-color .2s,color .2s}
-.sleeve .close:hover{border-color:var(--sun);color:var(--sun)}
-.sleeve .inner{padding-top:clamp(30px,6vw,60px);padding-bottom:90px}
-.sleeve .big .serif{color:var(--sun)}
-.sleeve .lead{font:italic 400 clamp(22px,3.4vw,30px)/1.3 var(--serif);max-width:28ch;margin-top:22px;color:var(--paper)}
-.sleeve h3{font:600 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
 .block{margin-top:clamp(56px,9vw,90px)}
 
-.lineup{display:grid;gap:30px;align-items:center}
-@media (min-width:860px){.lineup{grid-template-columns:5fr 7fr;gap:56px}}
-.switch{display:inline-flex;padding:5px;border:1px solid var(--line);border-radius:999px;background:var(--ink);position:relative}
-html:not(.js) .switch{display:none}
-.switch button{appearance:none;border:0;background:none;color:var(--muted);font:600 15px/1 var(--sans);padding:12px 22px;border-radius:999px;cursor:pointer;position:relative;z-index:1;transition:color .3s}
-.switch button[aria-pressed="true"]{color:var(--ink)}
-.switch .pill{position:absolute;top:5px;bottom:5px;left:5px;border-radius:999px;background:var(--sun);transition:transform .45s var(--ease),width .45s var(--ease)}
-.lineup .desc{font-size:19px;margin-top:20px;max-width:32ch}
-.frame{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--ink)}
-.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .7s var(--ease),transform .9s var(--ease)}
-.frame img.off{opacity:0;transform:scale(1.04)}
-.frame figcaption{position:absolute;left:12px;bottom:12px;z-index:2;font:italic 400 17px/1 var(--serif);background:rgba(11,10,8,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:8px 12px;border-radius:999px}
 
 .sides{display:grid;gap:44px}
 @media (min-width:760px){.sides{grid-template-columns:1fr 1fr;gap:56px}}
-.tracks{list-style:none;counter-reset:t}
-.tracks li{counter-increment:t;display:grid;grid-template-columns:2.2em 1fr auto;align-items:baseline;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
-.tracks li::before{content:counter(t,decimal-leading-zero);font:italic 400 18px/1 var(--serif);color:var(--sun)}
-.tracks b{font:800 clamp(20px,2.6vw,26px)/1.15 var(--sans);letter-spacing:-.02em}
-.tracks small{color:var(--muted);font-size:14px;text-align:right}
 
-.credits{display:grid;gap:0;font-size:15px;max-width:640px}
-.credits div{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px dotted rgba(242,238,223,.2)}
-.credits dt{color:var(--muted)}
-.credits dd{text-align:right}
 .soon{font:italic 400 clamp(22px,3vw,28px)/1.25 var(--serif);color:var(--paper);max-width:30ch}
 .soon a{color:var(--sun)}
 .live{padding:clamp(70px,11vw,120px) 0 clamp(40px,7vw,80px);border-top:1px solid var(--line)}
@@ -528,12 +473,19 @@ html:not(.js) .switch{display:none}
 @media (min-width:760px){.clips{grid-template-columns:1fr 1fr;gap:28px}
   /* an odd number of clips: the first one is the feature, full width on top, kept to one screen tall */
   .clips.odd:not(.focus) .clip:first-child{grid-column:1/-1;justify-self:center;width:min(100%,calc((100svh - 230px) * 16 / 9))}}
+@media (max-width:759px){
+  .clips:not(.focus){display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;margin-inline:calc(-1 * var(--gut));padding:0 var(--gut) 8px;scroll-padding-inline:var(--gut);scrollbar-width:none}
+  .clips:not(.focus)::-webkit-scrollbar{display:none}
+  .clips:not(.focus) .clip{flex:none;width:84%;scroll-snap-align:start}
+  .clips:not(.focus) .clip figcaption{flex-direction:column;gap:4px}
+  .clips:not(.focus) .clip figcaption small{text-align:left}}
 .clip .screen{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px var(--line)}
 .clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 .clip .play{position:absolute;inset:0;display:grid;place-items:center;border:0;background:radial-gradient(circle at 50% 50%,rgba(11,10,8,.05),rgba(11,10,8,.45));cursor:pointer}
-.clip .play span{width:64px;height:64px;border-radius:50%;background:var(--sun);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .25s var(--ease)}
+.clip .play span{width:64px;height:64px;border-radius:50%;background:rgba(11,10,8,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(242,238,223,.28),0 10px 30px rgba(0,0,0,.4);display:grid;place-items:center;transition:transform .25s var(--ease),background .25s}
+.clip .play:hover span{background:rgba(11,10,8,.7)}
 .clip .play:hover span{transform:scale(1.07)}
-.clip .play svg{width:24px;height:24px;color:var(--ink);margin-left:3px}
+.clip .play svg{width:24px;height:24px;color:var(--paper);margin-left:3px}
 .clip.on .play{display:none}
 .clip figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-top:14px}
 .clip figcaption b{font:italic 400 clamp(22px,2.6vw,28px)/1.1 var(--serif);font-weight:400}
@@ -551,7 +503,7 @@ html:not(.js) .switch{display:none}
 .clips.focus .clip:not(.big) .play span{width:34px;height:34px}
 .clips.focus .clip:not(.big) .play svg{width:14px;height:14px;margin-left:2px}
 .clips.focus .clip:not(.big) figcaption{margin:0;flex-direction:column;align-items:flex-start;gap:2px}
-.clips.focus .clip:not(.big) figcaption::before{content:'After that';order:-1;font:700 10px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--sun)}
+.clips.focus .clip:not(.big) figcaption::before{content:'After that';order:-1;font:600 12px/1.2 var(--sans);letter-spacing:.01em;color:var(--sun)}
 .clips.focus .clip:not(.big) figcaption b{font-size:20px}
 .clips.focus .clip:not(.big) figcaption small{text-align:left;font-size:13px}
 .clips.focus .clip.nxt figcaption::before{content:'Up next'}
@@ -566,33 +518,6 @@ html:not(.js) .switch{display:none}
 .clip-tools button:active{transform:scale(.95)}
 .clip-tools .c-next{background:var(--sun);border-color:var(--sun);color:var(--ink)}
 .clip-tools svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.bcplayers{display:grid;gap:12px;margin-top:clamp(28px,4vw,40px)}
-@media (min-width:760px){.bcplayers{grid-template-columns:1fr 1fr;gap:16px}}
-.bcplayers .tk{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:16px;background:var(--ink-2);box-shadow:0 0 0 1px var(--line);transition:box-shadow .3s}
-.bcplayers iframe.tk{display:block;border:0;padding:0;width:100%;height:120px}
-.bcplayers .tk.on{box-shadow:0 0 0 1px rgba(222,214,61,.45),0 10px 30px rgba(0,0,0,.35)}
-.tk .art{position:relative;width:72px;height:72px;border:0;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:var(--ink-3)}
-.tk .art img{width:100%;height:100%;object-fit:cover;display:block}
-.tk .art span{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,10,8,.28)}
-.tk .art span i{width:38px;height:38px;border-radius:50%;background:var(--sun);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.4);transition:transform .2s}
-.tk .art:active span i{transform:scale(.9)}
-.tk .art svg{width:16px;height:16px;color:var(--ink)}
-.tk .art .ic-pause{display:none}
-.tk.on .art .ic-play{display:none}.tk.on .art .ic-pause{display:block}
-.tk .meta{min-width:0}
-.tk b{display:block;font:italic 400 21px/1.1 var(--serif);text-wrap:balance}
-.tk .sub2{display:flex;justify-content:space-between;gap:10px;margin-top:2px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.tk .seek{position:relative;height:22px;margin-top:4px;cursor:pointer;touch-action:none}
-.tk .seek::before,.tk .seek i{content:"";position:absolute;left:0;top:50%;height:4px;margin-top:-2px;border-radius:4px}
-.tk .seek::before{right:0;background:var(--line)}
-.tk .seek i{width:calc(var(--p,0) * 100%);background:var(--sun)}
-.tk .seek i::after{content:"";position:absolute;right:-6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--sun);transform:scale(0);transition:transform .2s}
-.tk.on .seek i::after,.tk .seek:active i::after{transform:scale(1)}
-.tk .out{align-self:start;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding:4px 0}
-.tk .out:hover{color:var(--sun)}
-.listen .ig{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px 22px}
-.sleeve .end{margin-top:clamp(60px,10vw,100px);display:flex;flex-wrap:wrap;align-items:center;gap:20px}
-.sleeve .end img{width:64px;height:64px;border-radius:50%;clip-path:circle(47%);animation:spin 16s linear infinite}
 
 /* ── photo gallery: the prints lift off the page into a big view ── */
 .gal{position:fixed;inset:0;z-index:70;overflow:hidden;touch-action:none;background:rgba(6,5,4,0);transition:background .4s ease;cursor:zoom-out}
@@ -638,7 +563,7 @@ html:not(.js) .switch{display:none}
 .np-eq.reactive i{animation:none;height:100%;transform-origin:50% 100%;transform:scaleY(.3);will-change:transform}   /* driven by the same levels as Put it on */
 @keyframes npeq{0%,100%{height:30%}50%{height:100%}}
 .np-t{flex:1;display:grid;min-width:0;line-height:1.15}
-.np-t small{white-space:nowrap;font:700 10px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.np-t small{white-space:nowrap;font:600 12px/1.2 var(--sans);letter-spacing:.01em;color:var(--muted)}
 .np-t b{font:italic 400 17px/1.15 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np button{appearance:none;flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;transition:transform .2s var(--ease),background .2s}
 .np button svg{width:16px;height:16px}
@@ -670,7 +595,6 @@ html:not(.js) .switch{display:none}
 .playbtn .i-stop,.playbtn[aria-pressed="true"] .i-play{display:none}
 .playbtn[aria-pressed="true"] .i-stop{display:block}
 .playbtn[hidden],.stopmusic[hidden],.heroplay[hidden]{display:none}
-.player .hero-notes{display:none}
 .heroplay{background:none;color:var(--paper);font:600 15px/1 var(--sans);justify-content:center}
 @media (max-width:420px){.ctas .btn{padding:15px 19px}}
 .heroplay .ic{width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent var(--sun)}
@@ -693,7 +617,6 @@ html:not(.js) .switch{display:none}
   border:1px solid rgba(222,214,61,.45);border-radius:999px;padding:9px 13px;cursor:pointer}
 .stopmusic::before{content:"";width:8px;height:8px;border-radius:1px;background:currentColor}
 .stopmusic:hover{border-color:var(--sun)}
-.sleeve .top .stopmusic{margin-left:auto;margin-right:10px}
 .bar a.mark{white-space:nowrap}
 @media (max-width:520px){.bar.playing .link{display:none}}
 
@@ -726,23 +649,7 @@ html:not(.js) .switch{display:none}
 @keyframes crt{0%{opacity:1;transform:scale(.04,.012);filter:brightness(5)}30%{transform:scale(1,.012);filter:brightness(4)}
   55%{transform:scale(1,1.04);filter:brightness(1.6)}75%{transform:scale(1,.99);filter:brightness(1.1)}100%{opacity:1;transform:none;filter:none}}
 /* Put it on.: letters drop like needles on the record, then the level bars spring up */
-.js .drophead .ln>span{transform:none;transition:none}
-.js .drophead .ch{opacity:0;transform:translateY(-110%) rotate(-14deg);transition:transform .75s cubic-bezier(.3,1.7,.5,1) calc(var(--i) * 55ms),opacity .25s calc(var(--i) * 55ms)}
-.js .drophead.in .ch{opacity:1;transform:none}
-.js .listen .eq{transform:scaleY(0);transform-origin:bottom;transition:transform .5s cubic-bezier(.3,1.6,.5,1) .75s}
-.js .listen .bc:has(.drophead.in) .eq{transform:none}
 /* Bandcamp players slide out like records from their sleeves, one from each side */
-.js .bcplayers.fade{opacity:1;transform:none}
-.js .bcplayers .tk{opacity:0;transform:translateX(-60px) rotate(-2.5deg)}
-.js .bcplayers .tk:nth-child(2){transform:translateX(60px) rotate(2.5deg)}
-.js .bcplayers.in .tk{opacity:1;transform:none;transition:opacity .5s ease,transform .9s cubic-bezier(.2,1.25,.4,1),box-shadow .3s}
-.js .bcplayers.in .tk:nth-child(2){transition-delay:.16s,.16s,0s}
-.js .ig.fade{opacity:1;transform:none}
-.js .ig a{opacity:0;transform:translateX(-16px);transition:opacity .5s ease,transform .6s var(--ease)}
-.js .ig.in a{opacity:1;transform:none}.js .ig.in a:nth-child(2){transition-delay:.12s}
-/* the little record peeks out of its sleeve when the liner-notes link shows up */
-.js .notes-cta.in .sleeve-ic::after{animation:peek 1.3s .35s cubic-bezier(.3,1.3,.5,1)}
-@keyframes peek{0%{transform:none}45%{transform:translateX(22px) rotate(120deg)}100%{transform:none}}
 /* Book Sweet Babe.: stamped down */
 .js .stamp .ln>span{transform:none;transition:none}
 .js .stamp{opacity:0}
@@ -759,15 +666,6 @@ html:not(.js) .switch{display:none}
 /* footer signature: the letters wave up */
 .js .sig .ch{opacity:0;transform:translateY(55%) rotate(10deg);transition:transform .9s cubic-bezier(.3,1.5,.5,1) calc(var(--i) * 50ms),opacity .4s calc(var(--i) * 50ms)}
 .js .sig.in .ch{opacity:1;transform:none}
-/* liner notes: the venues drop in track by track, the credits slide in row by row */
-.js .sleeve .tracks li{opacity:0;transform:translateX(-22px)}
-.js .sleeve .fade.in .tracks li{opacity:1;transform:none;transition:opacity .5s ease,transform .7s cubic-bezier(.2,1.2,.4,1)}
-.js .sleeve .fade.in .tracks li:nth-child(2){transition-delay:.09s}.js .sleeve .fade.in .tracks li:nth-child(3){transition-delay:.18s}.js .sleeve .fade.in .tracks li:nth-child(4){transition-delay:.27s}
-.js .sleeve .credits div{opacity:0;transform:translateX(22px)}
-.js .sleeve .fade.in .credits div{opacity:1;transform:none;transition:opacity .5s ease,transform .7s var(--ease)}
-.js .sleeve .fade.in .credits div:nth-child(2){transition-delay:.1s}.js .sleeve .fade.in .credits div:nth-child(3){transition-delay:.2s}.js .sleeve .fade.in .credits div:nth-child(4){transition-delay:.3s}
-.credits .ig-at{color:var(--muted);text-decoration:none;font-size:13px;margin-left:6px}
-.credits .ig-at:hover{color:var(--sun)}
 
 /* ── the photos: one clean strip of frames, all the same height, no borders or tilt. It drifts sideways as the page
    scrolls and can be swiped; tap a frame for the big view. (Replaces the scattered polaroids.) ── */
@@ -788,9 +686,9 @@ html:not(.js) .switch{display:none}
 
 /* ── What's the occasion?: four singles in their sleeves, one per way to book him; the record slides out when you reach for it ── */
 .occ{padding:clamp(30px,5vw,60px) 0 clamp(70px,11vw,120px)}
-.occ-kicker{font:600 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--sun)}
+.occ-kicker{font:500 15px/1 var(--sans);letter-spacing:.01em;color:var(--muted)}
 .occ h2{font:800 clamp(30px,5.2vw,56px)/1 var(--sans);letter-spacing:-.035em;margin-top:14px}
-.occ h2 .serif{color:var(--sun);letter-spacing:-.01em}
+.occ h2 .serif{color:var(--paper);letter-spacing:-.01em}
 .occ-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px 8px;margin-top:clamp(26px,4vw,44px)}
 @media (min-width:760px){.occ-grid{grid-template-columns:repeat(4,1fr);gap:14px}}
 .occ-card{appearance:none;background:none;border:0;padding:0;font:inherit;cursor:pointer;position:relative;display:block;aspect-ratio:1.22/1;container-type:inline-size;text-align:left;-webkit-tap-highlight-color:transparent}
@@ -1041,9 +939,9 @@ html:has(#occView[open]){overflow:hidden}
 .caltab.none .ct-day{font-size:15px;font-style:normal;font-weight:600;letter-spacing:.06em;padding:14px 0 15px;color:var(--muted)}
 .ct-page::after{content:"";position:absolute;right:0;bottom:0;width:13px;height:13px;background:linear-gradient(135deg,var(--ink-2) 50%,#d6cfb9 50%);border-radius:0 0 7px 0;
   box-shadow:-2px -2px 4px rgba(0,0,0,.12);transition:width .3s var(--ease),height .3s var(--ease)}
-.ct-dot{position:absolute;top:2px;right:0;width:10px;height:10px;border-radius:50%;background:var(--sun);animation:beat 1.8s ease-out infinite;z-index:1}
+.ct-dot{position:absolute;top:2px;right:0;width:10px;height:10px;border-radius:50%;background:var(--sun);animation:beat 1.8s ease-out 1.2s 3;z-index:1}
 .caltab.none .ct-dot{display:none}
-.ct-lbl{font:600 10.5px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--muted);transition:color .2s}
+.ct-lbl{font:600 12.5px/1 var(--sans);letter-spacing:.01em;color:var(--muted);transition:color .2s}
 .caltab:hover .ct-page,.caltab:focus-visible .ct-page{transform:translateY(-2px)}
 .caltab:hover .ct-page::after{width:20px;height:20px}
 .caltab:hover .ct-lbl,.caltab:focus-visible .ct-lbl{color:var(--sun)}
@@ -1054,7 +952,7 @@ html:has(#occView[open]){overflow:hidden}
 .bar .shows-link{display:inline-flex;align-items:center;gap:7px}
 .bar .shows-link i{width:6px;height:6px;border-radius:50%;background:var(--sun)}
 .bar .shows-link i[hidden]{display:none}
-@media (max-width:420px){.bar{gap:14px}.bar .notes-link{display:none}}
+@media (max-width:420px){.bar{gap:14px}}
 
 .showsp{margin:auto;padding:0;border:1px solid var(--line);background:var(--ink-2);color:var(--paper);width:min(1000px,calc(100vw - 48px));max-width:none;
   height:min(820px,calc(100dvh - 48px));max-height:none;border-radius:22px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.7)}
@@ -1067,7 +965,7 @@ html:has(#showsPanel[open]){overflow:hidden}
 .sp-scroll{position:relative;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:38px 44px 40px}
 .sp-x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--ink);color:var(--paper);font-size:17px;cursor:pointer;z-index:7}
 .sp-x:hover{border-color:var(--sun)}
-.sp-kicker{font:600 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--sun)}
+.sp-kicker{font:500 15px/1 var(--sans);letter-spacing:.01em;color:var(--muted)}
 .sp-title{font:800 clamp(40px,6.4vw,62px)/1 var(--sans);letter-spacing:-.04em;margin-top:12px}
 .sp-title em{font:italic 400 1.04em/1 var(--serif);color:var(--sun);letter-spacing:-.01em}
 .sp-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:34px;margin-top:30px;align-items:start}
@@ -1096,8 +994,7 @@ html:has(#showsPanel[open]){overflow:hidden}
 .sp-thumb.plain{display:grid;align-content:center;justify-items:center;color:var(--ink)}
 .sp-thumb.plain i{font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;font-style:normal;color:#8a7f60}
 .sp-thumb.plain em{font:italic 400 40px/1 var(--serif)}
-.soon{display:inline-block;font:600 10.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);background:var(--sun);border-radius:999px;padding:5px 9px 4px;margin-bottom:7px}
-.sl-open b .soon{margin:0 10px 0 0;vertical-align:3px}
+.soon{display:inline-block;font:600 12px/1 var(--sans);letter-spacing:.01em;color:var(--ink);background:var(--sun);border-radius:999px;padding:5px 9px 4px;margin-bottom:7px}
 .sp-card .dt{display:block;font:italic 400 24px/1.05 var(--serif);color:var(--sun)}
 .sp-card b{display:block;font:800 22px/1.15 var(--sans);letter-spacing:-.02em;margin-top:5px}
 .sp-card small{display:block;color:var(--muted);font-size:14px;line-height:1.4;margin-top:5px}
@@ -1116,7 +1013,8 @@ html:has(#showsPanel[open]){overflow:hidden}
 .sp-info h3{font:800 clamp(36px,5vw,52px)/1 var(--sans);letter-spacing:-.035em;margin-top:8px}
 .sp-facts{list-style:none;margin:20px 0 0;padding:0;border-top:1px dashed var(--line)}
 .sp-facts li{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);font-size:15.5px;line-height:1.45}
-.sp-facts span{font:600 11px/1.6 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.nw{white-space:nowrap}
+.sp-facts span{font:500 13px/1.6 var(--sans);letter-spacing:.01em;color:var(--muted)}
 .sp-body{color:var(--muted);font-size:15.5px;line-height:1.55;margin-top:16px}
 .sp-info .rc-links{margin-top:22px}
 .sp-info .rc-links .chips{display:grid;grid-template-columns:1fr 1fr}
@@ -1135,26 +1033,8 @@ html:has(#showsPanel[open]){overflow:hidden}
   .sp-flyer{width:min(100%,340px);justify-self:center}
 }
 /* the Upcoming list on the page opens a show's details */
-.show-list li{display:block;padding:0}
-.sl-open{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:14px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.sl-open .d{grid-row:span 2}
-.sl-open .more{grid-row:span 2;grid-column:3;display:flex;align-items:center;gap:12px;color:var(--sun);font-size:14px;white-space:nowrap}
-.sl-open .more img{width:40px;aspect-ratio:4/5;object-fit:cover;border-radius:3px;rotate:4deg;box-shadow:0 6px 14px rgba(0,0,0,.5);transition:rotate .3s cubic-bezier(.3,1.6,.5,1)}
-.sl-open:hover .more img{rotate:0deg}
-.sl-open:hover b{color:var(--sun)}
 
 /* ── show alerts: leave an email, hear when a date goes up ── */
-.shows{margin-top:clamp(40px,6vw,64px);max-width:760px}
-.shows h3{font:600 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-.show-list{list-style:none}
-.show-list li{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;align-items:baseline;padding:14px 0;border-bottom:1px dashed var(--line)}
-.show-list .d{font:italic 400 22px/1.1 var(--serif);color:var(--sun);grid-row:span 2;min-width:3.6em}
-.show-list b{font:800 18px/1.2 var(--sans);letter-spacing:-.02em}
-.show-list small{color:var(--muted);font-size:14px;line-height:1.4}
-.show-list a{color:var(--sun);text-decoration:none;white-space:nowrap}
-.show-none{color:var(--muted);font-size:15px;padding:10px 0 0;max-width:46ch}
-.show-none a{color:var(--sun)}
-.shows+.follow{margin-top:22px}
 .follow{margin-top:clamp(40px,6vw,64px);padding:22px 22px 20px;border:1px solid var(--line);border-radius:18px;background:var(--ink-3);display:grid;gap:14px;max-width:760px}
 @media (min-width:760px){.follow{grid-template-columns:1fr auto;align-items:center;gap:14px 28px}}
 .follow b{display:block;font:800 22px/1.15 var(--sans);letter-spacing:-.02em}
@@ -1188,7 +1068,7 @@ html:has(#showsPanel[open]){overflow:hidden}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .js .ch,.js .stamp,.js .neonhead .ln>span,.js .clip .screen,.js .clip figcaption,.js .bcplayers .tk,.js .ig a,.js .form>*,.js .sleeve .tracks li,.js .sleeve .credits div,.js .listen .eq{opacity:1!important;transform:none!important;filter:none!important}
+  .js .ch,.js .stamp,.js .neonhead .ln>span,.js .clip .screen,.js .clip figcaption,.js .form>*{opacity:1!important;transform:none!important;filter:none!important}
   .js .rv .ln>span,.js .fade{transform:none;opacity:1}
   .js .print{opacity:1}
   .js .prints.in .print.stray{animation:none}
@@ -1359,7 +1239,6 @@ html:has(#showsPanel[open]){overflow:hidden}
   <a class="mark" href="#top"><img src="assets/logo.jpg" alt="" width="30" height="30">Sweet Babe</a>
   <button class="stopmusic" type="button" hidden>Stop</button>
   <a class="link shows-link" href="#shows" id="barShows">Shows<i aria-hidden="true" hidden></i></a>
-  <a class="link notes-link" href="#notes">Liner notes</a>
   <a class="btn btn-sun" href="#book">Book</a>
 </header>
 
@@ -1398,7 +1277,6 @@ html:has(#showsPanel[open]){overflow:hidden}
     <div class="ctas rise d2">
       <a class="btn btn-sun" href="#book">Book a date</a>
       <button class="btn btn-line heroplay" id="heroPlay" type="button" aria-pressed="false" hidden><span class="ic" aria-hidden="true"></span><span class="lbl">Play a song</span></button>
-      <a class="btn btn-line notes-link hero-notes" href="#notes">Liner notes</a>
     </div>
     <button class="nextshow rise d2" id="nextShow" type="button" hidden></button>
   </div>
@@ -1434,10 +1312,6 @@ html:has(#showsPanel[open]){overflow:hidden}
       <figure><img src="assets/album/chicago-standing.jpg" alt="Kyle standing at the mic with an acoustic guitar beside candle sconces and holiday lights" width="840" height="1600"><figcaption>Chicago, same night</figcaption></figure>
       <figure><img src="assets/album/new-dodge-red.jpg" alt="Kyle singing with an acoustic guitar in red light, a guitarist behind him" width="706" height="1108"><figcaption>Under the red neon</figcaption></figure>
     </template>
-    <a class="notes-cta fade notes-link" href="#notes">
-      <span class="sleeve-ic" aria-hidden="true"></span>
-      <span><b>Read the liner notes</b><span>Solo or with the band, the rooms he plays, and the details.</span></span>
-    </a>
   </div>
 </section>
 
@@ -1471,52 +1345,6 @@ html:has(#showsPanel[open]){overflow:hidden}
       </button>
     </div>
     <button class="occ-else fade" type="button" data-else aria-label="Something else: tell Kyle about it"><b>Something else?</b><span>Tell Kyle about it</span></button>
-  </div>
-</section>
-
-<section class="listen" id="listen">
-  <div class="wrap">
-    <div class="row">
-      <div>
-        <a class="bc" href="https://sweetbabe.bandcamp.com" target="_blank" rel="noopener">
-          <span class="big rv drophead"><span class="ln"><span class="split">Put it on.</span></span></span>
-          <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </a>
-        <p class="sub fade">Two demos on <a href="https://sweetbabe.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a>. Press play right here.</p>
-      </div>
-    </div>
-    <div class="bcplayers fade">
-      <div class="tk" data-src="assets/audio/beautiful-girl-demo.mp3">
-        <button class="art" type="button" aria-label="Play Beautiful Girl"><img src="assets/art-beautiful-girl.jpg" alt="" width="72" height="72" loading="lazy"><span><i><svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></i></span></button>
-        <div class="meta"><b>Beautiful Girl</b><div class="seek" role="slider" tabindex="0" aria-label="Seek in Beautiful Girl" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><div class="sub2"><span class="at">0:00</span><span>5:48</span></div></div>
-        <a class="out" href="https://sweetbabe.bandcamp.com/track/beautiful-girl-demo" target="_blank" rel="noopener" aria-label="Beautiful Girl on Bandcamp">Demo ↗</a>
-      </div>
-      <div class="tk" data-src="assets/audio/ive-got-another-feeling-demo.mp3">
-        <button class="art" type="button" aria-label="Play I’ve Got Another Feeling"><img src="assets/art-another-feeling.jpg" alt="" width="72" height="72" loading="lazy"><span><i><svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></i></span></button>
-        <div class="meta"><b>I’ve Got Another Feeling</b><div class="seek" role="slider" tabindex="0" aria-label="Seek in I’ve Got Another Feeling" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><div class="sub2"><span class="at">0:00</span><span>3:28</span></div></div>
-        <a class="out" href="https://sweetbabe.bandcamp.com/track/ive-got-another-feeling-demo" target="_blank" rel="noopener" aria-label="I’ve Got Another Feeling on Bandcamp">Demo ↗</a>
-      </div>
-    </div>
-    <div class="ig fade">
-      <a href="https://instagram.com/sweetbabe_music" target="_blank" rel="noopener">@sweetbabe_music on Instagram</a>
-      <a href="https://instagram.com/kylekeasermusic" target="_blank" rel="noopener">@kylekeasermusic</a>
-    </div>
-    <!-- public upcoming shows (from SHOWS, only ones marked public) -->
-    <div class="shows fade" id="shows">
-      <h3>Upcoming shows</h3>
-      <ol class="show-list" id="showList"></ol>
-      <p class="show-none" id="showNone" hidden>No dates are up right now. New ones go up here and on <a href="https://instagram.com/sweetbabe_music" target="_blank" rel="noopener">@sweetbabe_music</a> as they're booked.</p>
-    </div>
-    <!-- show alerts: the email is saved by the mailer (POST /follow). Hidden until FOLLOW is switched on in the script. -->
-    <div class="follow fade" id="follow" hidden>
-      <div><b>See it live.</b><span>Leave your email and you'll hear when a show goes up. Nothing else.</span></div>
-      <form id="followForm" data-follow novalidate>
-        <input name="email" type="email" autocomplete="email" placeholder="you@email.com" aria-label="Your email" required>
-        <label class="hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
-        <button class="btn btn-line" type="submit">Tell me</button>
-      </form>
-      <p class="f-note" id="followNote" role="status"></p>
-    </div>
   </div>
 </section>
 
@@ -1598,11 +1426,15 @@ html:has(#showsPanel[open]){overflow:hidden}
 
 <footer>
   <div class="sig split">Sweet Babe</div>
+  <!-- the band: each name goes to that player's Instagram -->
+  <dl class="band" aria-label="The band">
+    <div><dt>Voice &amp; guitar</dt><dd><a href="https://instagram.com/kylekeasermusic" target="_blank" rel="noopener">Kyle Keaser</a></dd></div>
+    <div><dt>Lead guitar</dt><dd><a href="https://instagram.com/faceonahead" target="_blank" rel="noopener">Joe</a></dd></div>
+    <div><dt>Bass &amp; vocals</dt><dd><a href="https://instagram.com/tylerpolinger" target="_blank" rel="noopener">Tyler</a></dd></div>
+  </dl>
   <nav aria-label="Links">
     <a href="https://sweetbabe.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a>
     <a href="https://instagram.com/sweetbabe_music" target="_blank" rel="noopener">@sweetbabe_music</a>
-    <a href="https://instagram.com/kylekeasermusic" target="_blank" rel="noopener">@kylekeasermusic</a>
-    <a class="notes-link" href="#notes">Liner notes</a>
   </nav>
   <p>© <span id="yr">2026</span> Sweet Babe · Kyle Keaser · Metro Detroit</p>
   <p class="spins" id="spins" hidden><i aria-hidden="true"></i>This record's been spun <b id="spinCount"></b> times</p>
@@ -1723,78 +1555,6 @@ html:has(#showsPanel[open]){overflow:hidden}
   </div>
 </dialog>
 
-<!-- LINER NOTES: the back of the sleeve -->
-<section class="sleeve" id="notes" aria-label="Liner notes">
-  <div class="top"><span>Liner notes</span><button class="stopmusic" type="button" hidden>Stop</button><a class="close" href="#more" id="closeNotes">Close <span aria-hidden="true">✕</span></a></div>
-  <div class="wrap inner">
-    <h2 class="big rv"><span class="ln"><span>Sweet Babe</span></span><span class="ln"><span class="serif">is Kyle Keaser and his band.</span></span></h2>
-    <p class="lead fade">Voice and acoustic guitar out of Metro Detroit, on his own or with the band.</p>
-
-    <div class="block lineup">
-      <div class="fade">
-        <h3>The lineup</h3>
-        <div class="switch" role="group" aria-label="Show solo or band">
-          <span class="pill" aria-hidden="true"></span>
-          <button type="button" data-mode="solo" aria-pressed="true">Solo</button>
-          <button type="button" data-mode="band" aria-pressed="false">Band</button>
-        </div>
-        <p class="desc" id="lineupDesc">Kyle on his own: voice and acoustic guitar. Easy to fit into a lounge, a coffee shop, or the corner of a reception.</p>
-      </div>
-      <figure class="frame fade" id="frame">
-        <img src="assets/solo-dessert-oasis.jpg" alt="Kyle Keaser playing a solo set at Dessert Oasis Coffee Roasters" width="1100" height="825" data-mode="solo" loading="lazy">
-        <img class="off" src="assets/band-new-dodge-lounge.jpg" alt="Kyle Keaser with a second guitarist under the New Dodge Lounge neon" width="1200" height="900" data-mode="band" loading="lazy">
-        <figcaption id="frameCap">Solo · Dessert Oasis, Downtown Rochester</figcaption>
-      </figure>
-    </div>
-
-    <div class="block sides">
-      <div class="fade">
-        <h3>Side A · the regulars</h3>
-        <ol class="tracks">
-          <li><b>Eagles Club</b><small>Rochester</small></li>
-          <li><b>Old Detroit Bar and Grille</b><small>Rochester Hills</small></li>
-          <li><b>Stray Cat Lounge</b><small>Clinton Township</small></li>
-        </ol>
-      </div>
-      <div class="fade">
-        <h3>Side B · also played</h3>
-        <ol class="tracks">
-          <li><b>New Dodge Lounge</b><small>Hamtramck</small></li>
-          <li><b>Dessert Oasis Coffee Roasters</b><small>Rochester</small></li>
-          <li><b>Weddings &amp; birthdays</b><small>Private</small></li>
-          <li><b>Corporate events</b><small>Detroit to Chicago</small></li>
-        </ol>
-      </div>
-    </div>
-
-    <div class="block fade">
-      <h3>Credits</h3>
-      <dl class="credits">
-        <div><dt>Voice, acoustic guitar</dt><dd>Kyle Keaser <a class="ig-at" href="https://instagram.com/kylekeasermusic" target="_blank" rel="noopener">@kylekeasermusic</a></dd></div>
-        <div><dt>Lead guitar</dt><dd>Joe <a class="ig-at" href="https://instagram.com/faceonahead" target="_blank" rel="noopener">@faceonahead</a></dd></div>
-        <div><dt>Bass, vocals</dt><dd>Tyler <a class="ig-at" href="https://instagram.com/tylerpolinger" target="_blank" rel="noopener">@tylerpolinger</a></dd></div>
-        <div><dt>Based in</dt><dd>Metro Detroit, MI</dd></div>
-        <!-- Waiting on Kyle. Uncomment each row once he answers (no TBD boxes on the live site):
-        <div><dt>Style</dt><dd>…</dd></div>
-        <div><dt>Set length</dt><dd>…</dd></div>
-        <div><dt>Brings own PA</dt><dd>…</dd></div>
-        -->
-      </dl>
-    </div>
-
-    <div class="block fade" id="datesBlock">
-      <h3>Upcoming</h3>
-      <div id="dates"><p class="soon">New dates go up on <a href="https://instagram.com/sweetbabe_music" target="_blank" rel="noopener">@sweetbabe_music</a> as they're booked.</p></div>
-    </div>
-
-    <div class="end fade">
-      <img src="assets/logo.jpg" alt="" width="64" height="64" loading="lazy">
-      <a class="btn btn-sun" href="#book">Book a date</a>
-      <a class="btn btn-line" href="https://sweetbabe.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a>
-    </div>
-  </div>
-</section>
-
 <script>
 /* ════════ EDIT HERE ════════ */
 
@@ -1812,7 +1572,7 @@ const AUDIO = {
   crackle: 'assets/audio/needle-drop.mp3',   // generated locally, ours to ship
 };
 
-// Show alerts ("See it live", under the demos): visitors leave an email and the mailer keeps the list.
+// Show alerts ("Hear when a date goes up", in the Shows panel): visitors leave an email and the mailer keeps the list.
 // Someone has to actually write to that list when a date goes up, so switch it off (false) if nobody will.
 const FOLLOW = true;
 
@@ -1821,8 +1581,8 @@ const FOLLOW = true;
 //   date: 'YYYY-MM-DD'   public: true to publish   act: 'solo' (Kyle Keaser) or 'band' (Sweet Babe), optional
 //   room: a key of ROOMS (address, Map, Reserve and the write-up in the show's details), optional
 //   start / end: 'HH:MM' 24-hour, optional; they give the "Add to calendar" button
-//   flyer: an image in assets/ (4:5), optional; shown in the Shows panel, its details and the Upcoming list
-//   Public, upcoming shows go in the liner notes, the Upcoming list, the Shows panel, the corner calendar page and the Next show pill.
+//   flyer: an image in assets/ (4:5), optional; shown in the Shows panel and the show's details
+//   Public, upcoming shows go in the Shows panel, the corner calendar page, the Shows dot in the bar and the Next show pill.
 //   Each one drops off when it ends (its end time, or midnight if it has none) and the next show takes its place on its own.
 const SHOWS = [
   { date:'2026-11-13', time:'8:30 pm', venue:'Eagles Club', city:'Rochester', short:'Rochester Eagles', room:'eagles', public:true },   // on the Rochester Eagles' own calendar (past)
@@ -1842,7 +1602,7 @@ const VIDEOS = [
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
 
-// Now playing: whatever is playing (the record, a demo, a clip) registers here, and a small bar stays at the
+// Now playing: whatever is playing (the record or a clip) registers here, and a small bar stays at the
 // bottom of the screen until the visitor stops it, so they can always pause or stop without scrolling back.
 let npSrc = null, npHideT = 0;
 function npSet(src) { npSrc = src; npPaint(); }
@@ -1863,12 +1623,11 @@ function npPaint() {
   if (np.hidden) { np.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => np.classList.add('on'))); }
   else np.classList.add('on');
 }
-// The songs in page order: the record, then each demo. A new demo added to the page joins the list on its own.
+// The songs in page order (just the record for now).
 // Clips are videos, so they get pause and stop but aren't flipped through.
 function npList() {
   const list = [];
   if (typeof AUDIO !== 'undefined' && AUDIO.song) list.push({ src: () => recordSrc, start: () => startRecord(0) });
-  document.querySelectorAll('.bcplayers div.tk').forEach(k => list.push({ src: () => k._np, start: () => k._start() }));
   return list;
 }
 function npStep(d) {
@@ -1890,7 +1649,7 @@ $('#yr').textContent = new Date().getFullYear();
 new IntersectionObserver(([e]) => $('#bar').classList.toggle('show', !e.isIntersecting),
   { rootMargin: '-40% 0px 0px 0px' }).observe($('#hero'));
 
-// reveals (works inside the liner notes too)
+// reveals
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
 }), { threshold: .1, rootMargin: '0px 0px -6% 0px' });
@@ -1951,21 +1710,6 @@ const SPIN = 360 / 16 / 60;   // full speed: one turn per 16 s, in degrees per 6
   requestAnimationFrame(tick);
 })();
 
-// liner notes: open from wherever you tapped, close back into the same spot
-const notes = $('#notes');
-document.querySelectorAll('.notes-link').forEach(a => a.addEventListener('click', e => {
-  notes.style.setProperty('--x', e.clientX + 'px');
-  notes.style.setProperty('--y', e.clientY + 'px');
-  notes.scrollTop = 0;
-}));
-function closeNotes(to) {
-  if (reduce) { location.hash = to; return; }
-  notes.classList.add('closing');
-  notes.addEventListener('animationend', () => { notes.classList.remove('closing'); location.hash = to; }, { once: true });
-}
-$('#closeNotes').addEventListener('click', e => { e.preventDefault(); closeNotes('more'); });
-notes.querySelector('.end a[href="#book"]').addEventListener('click', e => { e.preventDefault(); closeNotes('book'); });
-
 // ── Book: a quick glide down (well under a second), then the heading stamps and the form lights up ──
 let bookRide = 0;
 function goBook(e) {
@@ -2004,104 +1748,7 @@ function arriveBook() {
     { borderColor: 'rgba(242,238,223,.12)', boxShadow: '0 0 0 0 rgba(222,214,61,0)' }], { duration: 1300, delay: 120 + i * 80, easing: 'ease-out' }));
 }
 document.querySelectorAll('#bar a[href="#book"], .hero a[href="#book"]').forEach(a => a.addEventListener('click', goBook));
-addEventListener('hashchange', () => { if (location.hash === '#book') arriveBook(); });   // from the liner notes
-addEventListener('keydown', e => { if (e.key === 'Escape' && location.hash === '#notes') closeNotes('more'); });
-
-// solo / band
-const LINEUP = {
-  solo: { desc: 'Kyle on his own: voice and acoustic guitar. Easy to fit into a lounge, a coffee shop, or the corner of a reception.', cap: 'Solo · Dessert Oasis, Downtown Rochester' },
-  band: { desc: 'Kyle with the band: Joe on lead guitar, Tyler on bass and vocals. A fuller sound for bigger rooms and later nights.', cap: 'Band · New Dodge Lounge, Hamtramck' }
-};
-const pill = $('.switch .pill'), switches = document.querySelectorAll('.switch button');
-function setLineup(mode) {
-  switches.forEach(b => {
-    const on = b.dataset.mode === mode;
-    b.setAttribute('aria-pressed', on);
-    if (on && b.offsetWidth) { pill.style.width = b.offsetWidth + 'px'; pill.style.transform = `translateX(${b.offsetLeft - 5}px)`; }
-  });
-  $('#frame').querySelectorAll('img').forEach(i => i.classList.toggle('off', i.dataset.mode !== mode));
-  $('#lineupDesc').textContent = LINEUP[mode].desc;
-  $('#frameCap').textContent = LINEUP[mode].cap;
-}
-switches.forEach(b => b.addEventListener('click', () => setLineup(b.dataset.mode)));
-const current = () => $('.switch [aria-pressed="true"]').dataset.mode;
-addEventListener('hashchange', () => { if (location.hash === '#notes') requestAnimationFrame(() => setLineup(current())); });
-addEventListener('resize', () => setLineup(current()));
-if (location.hash === '#notes') requestAnimationFrame(() => setLineup('solo'));
-
-// the two Bandcamp demos, played right on the page (Bandcamp's own players need cross-site cookies, which iPhone Safari blocks).
-// One thing plays at a time: a demo stops the record and the clips, and they stop it.
-// Browsers that keep cross-site cookies (Chrome, Firefox, Edge on a computer) get Bandcamp's own players instead.
-// Safari, and every browser on an iPhone or iPad (they all run on Safari's engine), keep the players below.
-const BC = { 'beautiful-girl-demo.mp3': ['101692944', 'Beautiful Girl (demo)', 'beautiful-girl-demo'], 'ive-got-another-feeling-demo.mp3': ['593080872', 'I\'ve Got Another Feeling (demo)', 'ive-got-another-feeling-demo'] };
-const ua = navigator.userAgent;
-const webkitOnly = /[?&]player=own\b/.test(location.search) || /iPhone|iPad|iPod/.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua)) || (/Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(ua));
-if (!webkitOnly) document.querySelectorAll('.bcplayers .tk').forEach(k => {
-  const [id, title, slug] = BC[k.dataset.src.split('/').pop()];
-  const f = document.createElement('iframe');
-  f.title = `${title} by Sweet Babe on Bandcamp`; f.loading = 'lazy'; f.setAttribute('seamless', '');
-  f.src = `https://bandcamp.com/EmbeddedPlayer/track=${id}/size=large/bgcol=15130f/linkcol=ded63d/tracklist=false/artwork=small/transparent=true/`;
-  f.className = 'tk bcf'; f.innerHTML = `<a href="https://sweetbabe.bandcamp.com/track/${slug}">${title}</a>`;
-  k.replaceWith(f);
-});
-// Bandcamp's players live on bandcamp.com, so the page can't pause them directly: tapping into one stops
-// everything else, and starting anything else reloads a Bandcamp player that was used (which stops it).
-const bcFrames = [...document.querySelectorAll('.bcplayers iframe')];
-const resetFrame = f => { delete f.dataset.used; f.src = f.src; };
-addEventListener('blur', () => setTimeout(() => {
-  const f = document.activeElement;
-  if (!bcFrames.includes(f)) return;
-  stopBandcamp(f);
-  f.dataset.used = '1';
-  stopRecord();
-  document.querySelectorAll('#clips video').forEach(v => v.pause());
-  setTimeout(() => { f.blur(); window.focus(); }, 0);
-}, 0));
-const tracks = [...document.querySelectorAll('.bcplayers div.tk')];
-const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-function stopBandcamp(except) {
-  tracks.forEach(k => { if (k !== except && k._a && !k._a.paused) k._a.pause(); });
-  bcFrames.forEach(f => { if (f !== except && f.dataset.used) resetFrame(f); });
-}
-const demoPlaying = () => tracks.some(k => k._a && !k._a.paused);
-tracks.forEach(k => {
-  const seek = k.querySelector('.seek'), at = k.querySelector('.at'), btn = k.querySelector('.art'), name = k.querySelector('b').textContent;
-  const audio = () => {
-    if (k._a) return k._a;
-    const a = k._a = new Audio(k.dataset.src); a.preload = 'metadata';
-    if (ensureCtx()) { try { const n = actx.createMediaElementSource(a); n.connect(actx.destination); n.connect(analyser); } catch {} }
-    const show = () => { const p = a.duration ? a.currentTime / a.duration : 0; seek.style.setProperty('--p', p); seek.setAttribute('aria-valuenow', Math.round(p * 100)); at.textContent = fmt(a.currentTime); };
-    a.addEventListener('timeupdate', show);
-    const src = k._np = { title: name, isPlaying: () => !a.paused, play: () => a.play().catch(() => {}), pause: () => a.pause(), stop: () => { a.pause(); a.currentTime = 0; } };
-    a.addEventListener('play', () => npSet(src));
-    a.addEventListener('ended', () => { if (npSrc === src) npSet(null); });
-    a.addEventListener('play', () => { k.classList.add('on'); btn.setAttribute('aria-label', 'Pause ' + name); stopBandcamp(k); stopRecord(); document.querySelectorAll('#clips video').forEach(v => v.pause()); actx && actx.resume().catch(() => {}); });
-    a.addEventListener('pause', () => { k.classList.remove('on'); btn.setAttribute('aria-label', 'Play ' + name); if (npSrc === src) npPaint(); });
-    a.addEventListener('ended', () => { a.currentTime = 0; show(); });
-    k._show = show;
-    return a;
-  };
-  btn.addEventListener('click', () => { const a = audio(); a.paused ? a.play().catch(() => {}) : a.pause(); });
-  k._start = () => { const a = audio(); a.currentTime = 0; a.play().catch(() => {}); };
-  let drag = false;
-  const to = e => {
-    const a = audio(), r = seek.getBoundingClientRect(), p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-    const go = () => { a.currentTime = p * a.duration; k._show(); };
-    a.duration ? go() : a.addEventListener('loadedmetadata', go, { once: true });
-    seek.style.setProperty('--p', p);
-  };
-  seek.addEventListener('pointerdown', e => { drag = true; seek.setPointerCapture(e.pointerId); to(e); });
-  seek.addEventListener('pointermove', e => drag && to(e));
-  seek.addEventListener('pointerup', () => { drag = false; const a = audio(); if (a.paused) a.play().catch(() => {}); });
-  seek.addEventListener('pointercancel', () => { drag = false; });
-  seek.addEventListener('keydown', e => {
-    const a = audio(); if (!a.duration) return;
-    if (e.key === 'ArrowRight') a.currentTime = Math.min(a.duration, a.currentTime + 10);
-    else if (e.key === 'ArrowLeft') a.currentTime = Math.max(0, a.currentTime - 10);
-    else return;
-    e.preventDefault(); k._show();
-  });
-});
+addEventListener('hashchange', () => { if (location.hash === '#book') arriveBook(); });
 
 // the record player: one button; the record and the Stop buttons all go through it
 const playBtn = $('#playBtn'), heroPlay = $('#heroPlay'), deck = $('.deck'), stopBtns = document.querySelectorAll('.stopmusic');
@@ -2137,7 +1784,6 @@ function startRecord(at) {
   song.playbackRate = 1; songRate = 1; warped = false; coast = false; warble = 0;
   if (actx) { actx.resume().catch(() => {}); songGain.gain.cancelScheduledValues(actx.currentTime); songGain.gain.value = 1; }
   document.querySelectorAll('#clips video').forEach(v => v.pause());
-  stopBandcamp();
   setPlaying(true);
   armDropAt = performance.now();
   setArm(armFor(songProgress()), true);   // the needle swings in to where the song is
@@ -2408,7 +2054,7 @@ function hideGrabHint() {
   setTimeout(() => { grabHint.hidden = true; }, 400);
 }
 
-// shows + clips in the liner notes
+// shows and clips
 const showDay = s => { const [y, m, d] = s.date.split('-').map(Number); return new Date(y, m - 1, d); };
 const today = (() => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); })();
 // a show stays up until it ends: its end time (a set that runs past midnight counts into the next day), or the end of its day
@@ -2437,7 +2083,6 @@ addEventListener('visibilitychange', () => {
 });
 const niceDay = s => showDay(s).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 if (upcoming.length) {
-  $('#dates').innerHTML = '<ol class="tracks">' + upcoming.map(s => `<li><b>${esc(s.venue)}</b><small>${esc(niceDay(s))}${s.time ? ', ' + esc(s.time) : ''}${s.city ? ' · ' + esc(s.city) : ''}</small></li>`).join('') + '</ol>';
   const s = upcoming[0], pill = $('#nextShow');
   const near = soon(s), d = daysTo(s);
   const when = d <= 1 ? (s.time || niceDay(s)) : near ? showDay(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : niceDay(s);
@@ -2524,7 +2169,7 @@ if (VIDEOS.length) {
       }
       actx && actx.resume().catch(() => {});
     });
-    vid.addEventListener('play', () => { stopRecord(); stopBandcamp(); clipsEl.querySelectorAll('video').forEach(o => o !== vid && o.pause()); });
+    vid.addEventListener('play', () => { stopRecord(); clipsEl.querySelectorAll('video').forEach(o => o !== vid && o.pause()); });
     const title = c.querySelector('figcaption b').textContent;
     const src = { title, isPlaying: () => !vid.paused && !vid.ended, play: () => vid.play().catch(() => {}), pause: () => vid.pause(),
       stop: () => { vid.pause(); vid.currentTime = 0; } };
@@ -3065,47 +2710,33 @@ $('#form').addEventListener('submit', async e => {
     }).catch(() => {});
 })();
 
-// ── "Put it on." level bars: they follow the record or a clip when one is playing, and breathe gently otherwise ──
+// ── the now-playing bar's little bars: they follow the record or a clip, and rest low when paused ──
 (function levels() {
-  const eq = $('.listen .eq'); if (!eq || reduce) return;
-  const bars = [...eq.children], val = bars.map(() => .25), peak = bars.map(() => 40), avg = bars.map(() => 0), BANDS = [[1, 3], [3, 9], [9, 24], [24, 60]];
-  let data = null, onScreen = true;
-  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(eq);
-  eq.classList.add('reactive');   // (not 'live': that name belongs to the Live section)
-  const np = $('#np'), npEq = np && np.querySelector('.np-eq'), npBars = npEq ? [...npEq.children] : [], npVal = npBars.map(() => .3);
-  npEq && npEq.classList.add('reactive');   // the now-playing bar's little bars follow the same music
-  (function frame(t) {
+  const np = $('#np'), npEq = np && np.querySelector('.np-eq'); if (!npEq || reduce) return;
+  const npBars = [...npEq.children], npVal = npBars.map(() => .3), peak = npBars.map(() => 40), avg = npBars.map(() => 0), BANDS = [[1, 3], [3, 9], [9, 24], [24, 60]];
+  let data = null;
+  npEq.classList.add('reactive');
+  (function frame() {
     requestAnimationFrame(frame);
-    const npOn = np && !np.hidden;
-    if (!onScreen && !npOn) return;
-    const clip = [...document.querySelectorAll('#clips video')].some(v => !v.paused && !v.ended) || demoPlaying();
+    if (np.hidden) return;
+    const clip = [...document.querySelectorAll('#clips video')].some(v => !v.paused && !v.ended);
     const live = analyser && ((playing && !lifted) || clip);
-    if (live) {
-      data = data || new Uint8Array(analyser.frequencyBinCount);
-      analyser.getByteFrequencyData(data);
-    }
-    bars.forEach((b, i) => {
-      let target;
+    if (live) { data = data || new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(data); }
+    npBars.forEach((b, i) => {
+      let target = .3;
       if (live) {
         const [a, z] = BANDS[i]; let sum = 0;
         for (let k = a; k < z; k++) sum += data[k];
         const lvl = sum / (z - a);
-        avg[i] = avg[i] ? avg[i] * .96 + lvl * .04 : lvl;                  // the song's running level for this band
+        avg[i] = avg[i] ? avg[i] * .96 + lvl * .04 : lvl;
         peak[i] = Math.max(lvl, peak[i] * .992, avg[i] + 12);
-        const floor = avg[i] * .8;                                          // bars jump on what rises above the average: strums, beats
-        target = .12 + .86 * Math.pow(Math.min(1, Math.max(0, (lvl - floor) / (peak[i] - floor))), 1.3);
-      } else {
-        target = .42 + .26 * Math.sin(t / 900 + i * 1.3) + .1 * Math.sin(t / 470 + i * 2.1);    // a slow, gentle wave
+        const floor = avg[i] * .8;
+        target = Math.max(.15, .12 + .86 * Math.pow(Math.min(1, Math.max(0, (lvl - floor) / (peak[i] - floor))), 1.3));
       }
-      val[i] += (target - val[i]) * (live ? .45 : .08);
-      b.style.transform = `scaleY(${val[i].toFixed(3)})`;
-    });
-    if (npOn) npBars.forEach((b, i) => {                // bass, low mids, mids; resting low when paused
-      const target = live ? Math.max(.15, val[i]) : .3;
       npVal[i] += (target - npVal[i]) * (live ? .6 : .15);
       b.style.transform = `scaleY(${npVal[i].toFixed(3)})`;
     });
-  })(performance.now());
+  })();
 })();
 
 // ── the rooms banner: drifts on its own, can be dragged and flung, and each sign opens a little card ──
@@ -3154,22 +2785,8 @@ const ROOMS = {
                 where: 'Tell Kyle the schedule and he will fit the music to it.' },
 };
 
-// ── "Upcoming shows" list by the See it live box (same filtered list as the liner notes) ──
-(function showList() {
-  const ol = $('#showList'), none = $('#showNone');
-  if (!ol) return;
-  if (!upcoming.length) { none.hidden = false; return; }
-  ol.innerHTML = upcoming.map((s, i) => {
-    const act = s.act === 'solo' ? 'Kyle solo' : s.act === 'band' ? 'Sweet Babe, full band' : '';
-    const bits = [s.time, s.city, act].filter(Boolean).map(esc).join(' · ');
-    const more = `<span class="more">${s.flyer ? `<img src="${esc(s.flyer)}" alt="" loading="lazy">` : ''}Details →</span>`;
-    return `<li><button class="sl-open" type="button" data-i="${i}" aria-haspopup="dialog"><span class="d">${esc(niceDay(s))}</span><b>${soon(s) ? `<span class="soon">${esc(soon(s))}</span>` : ''}${esc(s.venue)}</b><small>${bits}</small>${more}</button></li>`;
-  }).join('');
-  ol.addEventListener('click', e => { const b = e.target.closest('.sl-open'); if (b && window.openShows) window.openShows(b, +b.dataset.i); });
-})();
-
 // ── Shows panel: the calendar page in the corner, "Shows" in the bar, the Next show pill or any show in the
-//    Upcoming list opens it. It fades up quietly while the page dims behind it. ──
+//    show list opens it. It fades up quietly while the page dims behind it. ──
 (function showsPanel() {
   const dlg = $('#showsPanel'), tab = $('#calTab'), barLink = $('#barShows'), scroller = dlg && dlg.querySelector('.sp-scroll');
   if (!dlg || !dlg.showModal) return;
@@ -3213,7 +2830,7 @@ const ROOMS = {
   const thumb = s => s.flyer ? `<span class="sp-thumb"><img src="${esc(s.flyer)}" alt="" loading="lazy"></span>`
     : `<span class="sp-thumb plain" aria-hidden="true"><i>${mon(showDay(s))}</i><em>${showDay(s).getDate()}</em></span>`;
   $('#spCards').innerHTML = upcoming.length ? upcoming.map((s, i) => {
-    const bits = [s.time, s.city, s.act === 'solo' ? 'Kyle solo' : s.act === 'band' ? 'Full band' : ''].filter(Boolean).map(esc).join(' · ');
+    const bits = [s.time, s.city, s.act === 'solo' ? 'Kyle solo' : s.act === 'band' ? 'Full band' : ''].filter(Boolean).map(x => `<span class="nw">${esc(x)}</span>`).join(' · ');   // each bit wraps whole
     return `<li><button class="sp-card" type="button" data-i="${i}">${thumb(s)}<span>${soon(s) ? `<span class="soon">${esc(soon(s))}</span>` : ''}<span class="dt">${esc(niceDay(s))}</span><b>${esc(s.venue)}</b><small>${bits}</small></span><i class="arr" aria-hidden="true">→</i></button></li>`;
   }).join('') : `<li class="sp-none">No dates are up right now. New ones go up here and on <a href="https://instagram.com/sweetbabe_music" target="_blank" rel="noopener">@sweetbabe_music</a> as they're booked.</li>`;
   // a card and its day light up together
