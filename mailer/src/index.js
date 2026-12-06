@@ -3,8 +3,10 @@
 // And /follow, the "See it live" list: one KV entry per email (key fan:<email>), so Kyle can write when a date goes up.
 //   See the list:  npx wrangler kv key list --binding STATS --prefix fan: --remote
 // Show alerts: POST /announce (bearer ANNOUNCE_SECRET) mails one public show to every fan:; GET /unfollow?e=&t= is the signed unsubscribe link (UNSUBSCRIBE_SECRET).
-// Secrets: RESEND_API_KEY, ANNOUNCE_SECRET, UNSUBSCRIBE_SECRET, BOOKING_TO (who gets the bookings), and optional BCC_EMAIL for a hidden copy (wrangler secret put …). Vars in wrangler.jsonc.
+// Private stats: POST /event counts what visitors do, GET /stats is the password page (STATS_PASSWORD). See stats.js.
+// Secrets: RESEND_API_KEY, ANNOUNCE_SECRET, UNSUBSCRIBE_SECRET, STATS_PASSWORD, BOOKING_TO (who gets the bookings), and optional BCC_EMAIL for a hidden copy (wrangler secret put …). Vars in wrangler.jsonc.
 import { renderEmail, renderShowAlert } from './email.js';
+import { statsPage, countVisit, countEvent, logBooking, senderHash, spamCheck, markSpam } from './stats.js';
 
 const MAX = { name: 120, email: 200, kind: 40, lineup: 40, date: 10, time: 5, venue: 160, msg: 4000 };
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/;
@@ -72,6 +74,31 @@ const page = (title, msg) => new Response(`<!doctype html><html lang="en"><head>
 <h1 style="font:italic 400 40px/1.1 Georgia,serif;margin:22px 0 10px">${title}</h1><p style="color:#9e9885;margin:0 0 24px">${msg}</p>
 <a href="https://sweetbabemusic.com" style="color:#DED63D">sweetbabemusic.com</a></div></body></html>`,
   { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+
+// "Is this spam?" from a booking email. The link only opens a question; marking happens on the button (a POST), so mail
+// apps that open links to scan them can't mark anything by themselves. Signed with UNSUBSCRIBE_SECRET.
+async function spamLink(origin, key, hash, secret) {
+  if (!secret) return '';
+  const t = await signText(`spam:${key}:${hash}`, secret);
+  return `${origin}/spam?${new URLSearchParams({ k: key, h: hash, t })}`;
+}
+async function spam(req, env, url) {
+  const k = url.searchParams.get('k') || '', hs = url.searchParams.get('h') || '', t = url.searchParams.get('t') || '';
+  if (!env.UNSUBSCRIBE_SECRET || !env.STATS) return page('Not available', 'This link isn\'t working right now.');
+  if (!/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(k) || !/^[0-9a-f]{32}$/.test(hs) || !same(await signText(`spam:${k}:${hs}`, env.UNSUBSCRIBE_SECRET), t))
+    return page('That link doesn\'t look right', 'Try the link in the booking email again.');
+  const btn = (v, label, main) => `<button name="a" value="${v}" style="font:600 16px/1 inherit;padding:15px 24px;border-radius:999px;cursor:pointer;margin:4px;${main ? 'background:#DED63D;color:#0b0a08;border:0' : 'background:none;color:#f2eedf;border:1px solid rgba(242,238,223,.25)'}">${label}</button>`;
+  if (req.method === 'POST') {
+    const a = (await req.formData()).get('a');
+    if (a === 'spam') { await markSpam(env, k, hs, true); return page('Marked as spam', 'It won\'t count in the stats, and anything else from this sender will arrive labeled as spam. Nothing was sent to them.'); }
+    if (a === 'ok') { await markSpam(env, k, hs, false); return page('Marked as real', 'It counts as a booking request again, and this sender won\'t be labeled.'); }
+  }
+  const cur = await env.STATS.getWithMetadata('b:' + k);
+  const flagged = !!cur.metadata?.spam;
+  return page(flagged ? 'Marked as spam' : 'Is this spam?',
+    (flagged ? 'This request is marked as spam. Was it actually a real booking?' : 'Marking it keeps it out of the booking stats and labels anything else from this sender. Nothing is sent to them.')
+    + `<form method="post" style="margin-top:22px">${flagged ? btn('ok', 'It\'s real', true) : btn('spam', 'Yes, it\'s spam', true) + btn('ok', 'No, it\'s real')}</form>`);
+}
 
 async function unfollow(req, env, url) {
   const e = (url.searchParams.get('e') || '').trim().toLowerCase(), t = url.searchParams.get('t') || '';
@@ -156,13 +183,25 @@ export default {
       if (!allowed) return json({ ok: false }, 403, h);
       if (!env.STATS) return json({ ok: false }, 503, h);
       let n = parseInt(await env.STATS.get('plays') || '0', 10) || 0;
-      if (req.method === 'POST') { n += 1; await env.STATS.put('plays', String(n)); }
+      if (req.method === 'POST') { n += 1; await env.STATS.put('plays', String(n)); await countVisit(env); }
       return json({ ok: true, plays: n }, 200, { ...h, 'Cache-Control': 'no-store' });
     }
+
+    // something a visitor did (opened Shows, played a clip…): one count per day, nothing about who. Before the rate limit,
+    // so a few of these never use up a visitor's booking request.
+    if (path === '/event' && req.method === 'POST') {
+      if (!allowed || !env.STATS) return json({ ok: false }, 403, h);
+      let e = '';
+      try { e = String(JSON.parse(await req.text()).e || ''); } catch {}
+      await countEvent(env, e);
+      return json({ ok: true }, 200, h);
+    }
+    if (path === '/stats' && req.method === 'GET') return statsPage(req, env);
 
     const url = new URL(req.url);
     if (path === '/unfollow' && (req.method === 'GET' || req.method === 'POST')) return unfollow(req, env, url);   // GET from the link, POST from a mail app's one-click unsubscribe
     if (path === '/announce') return announce(req, env, url);
+    if (path === '/spam' && (req.method === 'GET' || req.method === 'POST')) return spam(req, env, url);   // signed link from a booking email
     if (path === '/ics' && req.method === 'GET') return ics(env, url);   // signed links from the show alert   // protected by the bearer secret, not by origin
 
     if (req.method !== 'POST') return json({ ok: false, error: 'POST only' }, 405, h);
@@ -185,7 +224,9 @@ export default {
       if (!env.STATS) return json({ ok: false }, 503, h);
       const email = String(d.email ?? '').trim().toLowerCase().slice(0, MAX.email);
       if (!EMAIL_RE.test(email)) return json({ ok: false, error: 'That email doesn\'t look right.' }, 422, h);
+      const isNew = !(await env.STATS.get('fan:' + email));
       await env.STATS.put('fan:' + email, JSON.stringify({ at: new Date().toISOString().slice(0, 10) }));
+      if (isNew) await countEvent(env, 'follow');
       return json({ ok: true, saved: true }, 200, h);
     }
 
@@ -196,8 +237,11 @@ export default {
     if (f.date && !/^\d{4}-\d{2}-\d{2}$/.test(f.date)) f.date = '';
     if (f.time && !/^\d{2}:\d{2}$/.test(f.time)) f.time = '';
 
-    const { subject, html, text } = renderEmail(f, { site: env.SITE_URL });
-    if (env.DRY_RUN === '1') { console.log('DRY_RUN', subject); return json({ ok: true, dry: true }, 200, h); }
+    const key = new Date().toISOString(), hash = await senderHash(f.email);
+    const why = await spamCheck(env, f, hash);
+    const spamUrl = await spamLink(url.origin, key, hash, env.UNSUBSCRIBE_SECRET);
+    const { subject, html, text } = renderEmail(f, { site: env.SITE_URL, spam: why, spamUrl });
+    if (env.DRY_RUN === '1') { console.log('DRY_RUN', subject); await logBooking(env, f, key, why); return json({ ok: true, dry: true }, 200, h); }   // local tests only (local KV)
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
@@ -215,6 +259,7 @@ export default {
       console.log('resend error', res.status, await res.text());
       return json({ ok: false, error: 'send failed' }, 502, h);
     }
+    await logBooking(env, f, key, why);
     return json({ ok: true }, 200, h);
   },
 };

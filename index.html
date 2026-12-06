@@ -452,6 +452,9 @@ footer nav a:hover{color:var(--sun)}
 footer p{color:var(--muted);font-size:13px;margin-top:14px}
 footer .spins{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:12.5px;letter-spacing:.02em}
 footer .spins[hidden]{display:none}
+footer .me-note{color:var(--muted)}
+.me-toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:200;transform:translateX(-50%);background:var(--ink-3);color:var(--paper);border:1px solid var(--line);border-radius:999px;padding:12px 18px;font-size:14px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .5s,transform .5s var(--ease)}
+.me-toast.out{opacity:0;transform:translate(-50%,8px)}
 footer .spins>i{width:14px;height:14px;border-radius:50%;background:repeating-radial-gradient(circle,#0d0c0a 0 1px,#2a2721 1px 2px);box-shadow:0 0 0 1px rgba(242,238,223,.15);position:relative;animation:spin 4s linear infinite}
 footer .spins>i::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--sun)}
 footer .spins b{display:inline-flex;font:600 13px/1 var(--sans);color:var(--paper);font-variant-numeric:tabular-nums}
@@ -1428,7 +1431,7 @@ html:has(#showsPanel[open]){overflow:hidden}
   <div class="sig split">Sweet Babe</div>
   <!-- the band: each name goes to that player's Instagram -->
   <dl class="band" aria-label="The band">
-    <div><dt>Voice &amp; guitar</dt><dd><a href="https://instagram.com/kylekeasermusic" target="_blank" rel="noopener">Kyle Keaser</a></dd></div>
+    <div><dt>Voice &amp; guitar</dt><dd><a href="https://instagram.com/kylekeasermusic" target="_blank" rel="noopener">Kyle</a></dd></div>
     <div><dt>Lead guitar</dt><dd><a href="https://instagram.com/faceonahead" target="_blank" rel="noopener">Joe</a></dd></div>
     <div><dt>Bass &amp; vocals</dt><dd><a href="https://instagram.com/tylerpolinger" target="_blank" rel="noopener">Tyler</a></dd></div>
   </dl>
@@ -1644,6 +1647,35 @@ document.addEventListener('click', e => {
   else if (e.target.closest('#npX')) { const s = npSrc; npSrc = null; s.stop(); npPaint(); }
 });
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+
+// Private stats (the mailer's /stats page): counts only, nothing about who. Counted only on the live site, never on
+// Bobby's or Kyle's own phones (open sweetbabemusic.com/?notme once on each; ?notme=0 undoes it), never by test robots.
+const qs = new URLSearchParams(location.search);
+if (qs.has('notme')) {
+  const off = qs.get('notme') !== '0';
+  try { off ? localStorage.setItem('sb-me', '1') : localStorage.removeItem('sb-me'); } catch {}
+  history.replaceState(null, '', location.pathname + location.hash);
+  const t = document.createElement('div'); t.className = 'me-toast'; t.setAttribute('role', 'status');
+  t.textContent = off ? 'Got it: this device won’t be counted in the stats' : 'This device counts in the stats again';
+  document.body.appendChild(t); setTimeout(() => t.classList.add('out'), 3200); setTimeout(() => t.remove(), 3800);
+}
+const isMe = (() => { try { return localStorage.getItem('sb-me') === '1'; } catch { return false; } })();
+const counts = !!MAILER_URL && /(^|\.)sweetbabemusic\.com$/.test(location.hostname) && !isMe && !navigator.webdriver
+  && !/HeadlessChrome|Lighthouse|bot\b|crawl|spider|preview/i.test(navigator.userAgent);
+const track = (() => {          // one count per action per page view
+  const done = new Set();
+  return e => {
+    if (!counts || done.has(e)) return;
+    done.add(e);
+    fetch(MAILER_URL.replace(/\/$/, '') + '/event', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ e }), keepalive: true }).catch(() => {});
+  };
+})();
+document.addEventListener('click', e => {          // calendar and map buttons, in the Shows panel and the venue cards
+  const chip = e.target.closest('.chip'); if (!chip) return;
+  const t = chip.textContent;
+  if (/Calendar/.test(t)) track('calendar'); else if (/Maps?\b/.test(t)) track('map');
+});
+document.addEventListener('focusin', e => { if (e.target.closest('#form')) track('form'); });
 $('#yr').textContent = new Date().getFullYear();
 
 new IntersectionObserver(([e]) => $('#bar').classList.toggle('show', !e.isIntersecting),
@@ -1771,6 +1803,7 @@ const recordSrc = {
   stop: () => { stopRecord(); if (song) song.currentTime = 0; },
 };
 function startRecord(at) {
+  track('song');
   // built and played inside the tap, so phones unlock sound; nothing downloads before the first tap.
   // Stopping lifts the needle where it is; playing again carries on from there.
   if (!song) {
@@ -2169,7 +2202,7 @@ if (VIDEOS.length) {
       }
       actx && actx.resume().catch(() => {});
     });
-    vid.addEventListener('play', () => { stopRecord(); clipsEl.querySelectorAll('video').forEach(o => o !== vid && o.pause()); });
+    vid.addEventListener('play', () => { track('clip'); stopRecord(); clipsEl.querySelectorAll('video').forEach(o => o !== vid && o.pause()); });
     const title = c.querySelector('figcaption b').textContent;
     const src = { title, isPlaying: () => !vid.paused && !vid.ended, play: () => vid.play().catch(() => {}), pause: () => vid.pause(),
       stop: () => { vid.pause(); vid.currentTime = 0; } };
@@ -2278,6 +2311,7 @@ function setOccPulled(open, sound = true) {
 function openOcc(k, card) {
   const dlg = $('#occView'), template = document.getElementById('occ-' + k);
   if (!template || !dlg.showModal || dlg.open || occBusy) return;
+  track('occasion');
   $('#ovMount').replaceChildren(template.content.cloneNode(true));
   const scene = dlg.querySelector('.pull-scene');
   const portrait = scene.querySelector('.portrait'), jacket = scene.querySelector('.jacket-art');
@@ -2688,12 +2722,14 @@ $('#form').addEventListener('submit', async e => {
   if (!MAILER_URL) return;
   const el = $('#spins'), out = $('#spinCount');
   const today = new Date().toISOString().slice(0, 10);
-  let counted = false;
-  try { counted = localStorage.getItem('sb-spun') === today; } catch {}
+  let counted = !counts;   // Bobby's and Kyle's phones, robots and test copies only read the number
+  try { counted = counted || localStorage.getItem('sb-spun') === today; } catch {}
+  if (isMe) el.title = 'This device isn\u2019t counted';
   fetch(MAILER_URL.replace(/\/$/, '') + '/plays', { method: counted ? 'GET' : 'POST' })
     .then(r => r.json()).then(d => {
       if (!d || !d.ok || !d.plays) return;
       if (!counted) { try { localStorage.setItem('sb-spun', today); } catch {} }
+      if (isMe) out.parentElement.insertAdjacentHTML('beforeend', ' <span class="me-note">(not counting this device)</span>');
       const digits = d.plays.toLocaleString('en-US').split('');
       out.innerHTML = digits.map(c => /\d/.test(c)
         ? `<span class="odo"><span>${'0123456789'.split('').map(n => `<span>${n}</span>`).join('')}</span></span>`
@@ -2963,6 +2999,7 @@ const ROOMS = {
   }
   function open(from, i = null) {
     if (dlg.open) return;
+    track('shows');
     opener = from && onScreen(from) ? from : null;
     drawCal(); month = first(i != null ? showDay(upcoming[i]) : nx ? showDay(nx) : today); drawCal();
     if (i != null) fill(i);
@@ -3053,6 +3090,7 @@ const ROOMS = {
   window.openRoomKey = (k, from) => openRoom(k, from || document.querySelector(`#marquee .v[data-k="${k}"]`));
   function openRoom(k, from) {
     if (!ROOMS[k] || !card.showModal) return;
+    track('venue');
     opener = from;
     fillRoom(k);
     card.showModal();

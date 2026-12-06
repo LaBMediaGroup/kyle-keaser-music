@@ -35,3 +35,9 @@ The script reads `ANNOUNCE_SECRET` from the environment or the macOS Keychain it
 Unsubscribe links (`/unfollow?e=…&t=…`) are signed, delete that address and show a short confirmation. See the email: `mailer/preview/show-alert.html` (a fake sample show).
 
 Hosted with GitHub Pages from `main` / root at https://sweetbabemusic.com (`CNAME`).
+
+## Private stats and spam
+
+- **Stats page:** `https://sweet-babe-mailer.robertbaldwin3d.workers.dev/stats`, behind a password (Worker secret `STATS_PASSWORD`, also in the macOS Keychain as `sweet-babe-STATS_PASSWORD`). It shows visits per day, booking requests and a few actions (Shows opened, clips played, calendar and map taps, form started, alert sign-ups). Counts only: no cookies, IPs, names or emails. Code in `mailer/src/stats.js`.
+- **Not counting yourself:** open `sweetbabemusic.com/?notme` once on each of your own phones and computers (`?notme=0` undoes it). Test copies (localhost) and robots are never counted.
+- **Spam:** booking requests with no occasion, lineup or date (or a link and no occasion) arrive labeled "[Looks like spam]". Kyle still gets them. Every booking email has an "Is this spam?" link that marks it and labels that sender's future requests; "It's real" undoes it.

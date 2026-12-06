@@ -23,12 +23,13 @@ export function prettyTime(t) {
   return `${h % 12 || 12}${m[2] === '00' ? '' : ':' + m[2]} ${h < 12 ? 'am' : 'pm'}`;
 }
 
-export function renderEmail({ name, email, kind, lineup, date, time, venue, msg }, { site = 'https://sweetbabemusic.com' } = {}) {
+// spam: '' or why it looks like spam (it still comes to Kyle, labeled); spamUrl: the "Is this spam?" link
+export function renderEmail({ name, email, kind, lineup, date, time, venue, msg }, { site = 'https://sweetbabemusic.com', spam = '', spamUrl = '' } = {}) {
   const first = (name || '').trim().split(/\s+/)[0] || 'them';
   const when = prettyDate(date), at = prettyTime(time);
   // solo is Kyle Keaser, the full band is Sweet Babe
   const act = lineup === 'Kyle solo' ? 'Kyle solo' : lineup === 'The full band' ? 'Sweet Babe, the full band' : 'Sweet Babe';
-  const subject = `Booking request: ${kind ? kind + ' · ' : ''}${when || 'date open'}${venue ? ' · ' + venue : ''} (${name})`;
+  const subject = `${spam ? '[Looks like spam] ' : ''}Booking request: ${kind ? kind + ' · ' : ''}${when || 'date open'}${venue ? ' · ' + venue : ''} (${name})`;
   const replySubject = encodeURIComponent(`Re: Sweet Babe booking${when ? ', ' + when : ''}`);
   const replyHref = `mailto:${encodeURIComponent(email)}?subject=${replySubject}`;
   const note = esc(msg || '').replace(/\r?\n/g, '<br>');
@@ -65,6 +66,13 @@ export function renderEmail({ name, email, kind, lineup, date, time, venue, msg 
         Sweet Babe &nbsp;<span style="color:${SUN}">&#9679;</span>&nbsp; Booking request
       </td></tr>
 
+      ${spam ? `<!-- flagged: a calm note above the card -->
+      <tr><td style="padding:0 0 14px">
+        <div style="background:${INK3};border:1px solid ${LINE};border-left:3px solid #c9694a;border-radius:4px 14px 14px 4px;padding:14px 18px;font:400 15px/1.5 ${SANS};color:${PAPER}">
+          <b style="font-weight:600">This one looks like spam</b> <span style="color:${MUTED}">(${esc(spam)}).</span><br>
+          <span style="color:${MUTED}">It's safe to ignore. Don't open links in it or reply with anything personal.</span>
+        </div>
+      </td></tr>` : ''}
       <!-- the card -->
       <tr><td style="background:${INK2};border:1px solid ${LINE};border-radius:22px;overflow:hidden">
 
@@ -125,6 +133,7 @@ export function renderEmail({ name, email, kind, lineup, date, time, venue, msg 
       <!-- footer -->
       <tr><td align="center" style="padding:22px 20px 0;font:400 12px/1.6 ${SANS};color:${MUTED}">
         Sent from the booking form at <a href="${site}" style="color:${MUTED}">sweetbabemusic.com</a>
+        ${spamUrl ? `<br><a href="${spamUrl}" style="color:${MUTED}">${spam ? 'Actually a real request? Tell us' : 'Is this spam? Mark it'}</a>` : ''}
       </td></tr>
 
     </table>
@@ -134,6 +143,7 @@ export function renderEmail({ name, email, kind, lineup, date, time, venue, msg 
 </html>`;
 
   const text = [
+    ...(spam ? [`This one looks like spam (${spam}). It's safe to ignore; don't open links in it.`, ``] : []),
     `New booking request for ${act}`,
     ``,
     `Name:  ${name}`,
@@ -148,6 +158,7 @@ export function renderEmail({ name, email, kind, lineup, date, time, venue, msg 
     ``,
     `Reply to this email to write back to ${first}.`,
     `Sent from the booking form at sweetbabemusic.com`,
+    ...(spamUrl ? [``, `${spam ? 'Actually a real request?' : 'Is this spam?'} ${spamUrl}`] : []),
   ].join('\n');
 
   return { subject, html, text };
