@@ -1,17 +1,26 @@
 # Sweet Babe · Kyle Keaser
 
-Booking site for Sweet Babe, Kyle Keaser's live acoustic act (Metro Detroit). One page, no build step: `index.html` + `assets/`.
+Booking site for Sweet Babe, Kyle Keaser's live acoustic act (Metro Detroit). One page, no build step: `index.html` + `assets/`. Everything you'd normally change is in the settings block at the top of the main script (`BOOKING_EMAIL`, `MAILER_URL`, `AUDIO`, `FOLLOW`, `SHOWS`, `VIDEOS`), plus `ROOMS` further down. Only use photos, songs, clips and wording Kyle has approved.
 
-- **Booking email:** `BOOKING_EMAIL` at the bottom of the script (and the plain link by the Send button).
-- **Record player:** set `AUDIO.song` to a file Kyle has approved, in `assets/audio/`. Left empty, the play button stays hidden.
-- **Band credits:** in the footer (`footer .band`), each name linked to that player's Instagram.
-- **Shows / clips:** `SHOWS` and `VIDEOS` in the script. Only clips Kyle has approved.
-- **What's the occasion? cards:** the wording for bars, weddings, parties and company events is in `ROOMS` in the script (`bar`, `wed`, `party`, `corp`). Keep it to what Kyle has said he does.
-- **Booking form:** quick taps for the occasion and solo or band, plus date, start time and place. The mailer puts all of it in Kyle's email.
-- **Flyer:** after a request is sent (with a date), the thank-you shows a flyer drawn in the browser from what they typed (`FLYER` in the script). Four looks, made from Kyle's own photos.
-- **Show alerts ("See it live"):** `FOLLOW` in the script switches it on or off. Emails are kept by the mailer. See the list with `npx wrangler kv key list --binding STATS --prefix fan: --remote` (run in `mailer/`).
-- **Shows list:** each `SHOWS` entry needs `public: true` to appear anywhere (the Shows panel, the calendar page in the hero, the "Next show" pill). No flag means private, so weddings and parties never show. Optional `act: 'solo'` or `'band'`; `room` (a key of `ROOMS`) adds a Map link.
-- **Link-preview picture:** `assets/share.jpg`, made from `tools/share-card.html`.
+## What's on the page, top to bottom
+
+- **Top bar:** logo, **Shows** (a dot appears when a show is coming up; opens the Shows panel) and **Book**.
+- **Hero record player:** grab the record or tap Play to hear `AUDIO.song` (a file in `assets/audio/`; `''` hides the play buttons). In the corner, a tear-off calendar page with the next show, and a **Next show** pill under the buttons. Both open the Shows panel.
+- **Rooms bar:** the scrolling venue names. Tapping one opens that room's card (address, map, website, Kyle's photo). Venue wording is in `ROOMS` (`eagles`, `olddetroit`, `straycat`, `dodge`, `oasis`, `baldwin`); the bar itself is the `#marquee` markup.
+- **Statement and photos:** the line about solo or the band, then Kyle's photos as prints (`#strip`). More photos open in the photo view (`#morePhotos`). Files in `assets/album/`.
+- **Live clips:** `VIDEOS`, each an `.mp4` plus a `.jpg` still with the same name in `assets/videos/`. On phones they're a swipe row.
+- **What's the occasion?:** four cards (bar nights, weddings, parties, company events) that open a sleeve with how it works. Their wording is also in `ROOMS` (`bar`, `wed`, `party`, `corp`; the entries with `pick`). Keep it to what Kyle has said he does.
+- **Booking form:** quick taps for the occasion and solo or band, plus date, start time and place. The mailer at `MAILER_URL` emails all of it to `BOOKING_EMAIL` (if sending fails, the visitor's email app opens with it all filled in; the plain email link by the Send button is the other way in). After sending, the thank-you shows a flyer drawn from what they typed (`FLYER` in the script): four looks, from Kyle's own photos.
+- **Footer:** band credits (`footer .band`: Kyle, Joe, Tyler, each linked to their Instagram), Bandcamp and @sweetbabe_music links, and the "This record's been spun N times" counter.
+- **Shows panel** (`#showsPanel`): upcoming public shows; tap one for its details: flyer, where, who, Apple / Google Calendar, Apple / Google Maps, the venue's website and Share. Show alerts sign-up ("Hear when a date goes up") is here too, switched by `FOLLOW`.
+
+## Adding a show
+
+Each `SHOWS` entry needs `public: true` to appear anywhere. No flag means private, so weddings and parties never show. Fields: `date`, `time` (as shown), `start` / `end` (24-hour, for the calendar buttons), `venue`, `city`, `short`, `act` (`'solo'` or `'band'`), `room` (a key of `ROOMS`, for the address, map and write-up) and `flyer` (a 4:5 image in `assets/`; make one with `tools/flyer-baldwin.html`). A show drops off on its own once it ends. Only add dates Kyle has confirmed.
+
+Then run `node tools/show-pages.mjs` (makes the show's share link and preview card, see below), push, and send the show alert if Bobby wants one (next section).
+
+**Site link preview:** `assets/share.jpg`, made from `tools/share-card.html`.
 
 ## Show alerts
 
@@ -19,7 +28,7 @@ Emails the "See it live" list when a show goes up. Needs the mailer deployed (`c
 
 Every show alert uses one standard email (`renderShowAlert` in `mailer/src/email.js`): the date, who, when and where, the show's flyer, Apple / Google Calendar, Apple / Google Maps, the show on the site and the venue's own website. All of it is filled from the site, so nothing is typed by hand.
 
-1. **Add the show** to `SHOWS` in `index.html` with `public: true`, `start` / `end` (24-hour, for the calendar buttons), `act`, `room` and, if there is one, `flyer` (4:5 image in `assets/`; make one with `tools/flyer-baldwin.html`). Give the venue a `ROOMS` entry with `where`, `map` and `site`. Only add dates Kyle has confirmed. Then run `node tools/show-pages.mjs` (see Sharing a show below) and push, so the site lists it.
+1. **Add the show** (see Adding a show above) and give the venue a `ROOMS` entry with `where`, `map` and `site`. Push, so the site lists it.
 2. **Dry run** (sends nothing; prints the recipient count and saves a preview of the email):
    ```
    node tools/announce.mjs 2026-12-12
@@ -45,7 +54,7 @@ Hosted with GitHub Pages from `main` / root at https://sweetbabemusic.com (`CNAM
 ## Private stats and spam
 
 - **Stats page:** `https://sweet-babe-mailer.robertbaldwin3d.workers.dev/stats`, behind a password (Worker secret `STATS_PASSWORD`, also in the macOS Keychain as `sweet-babe-STATS_PASSWORD`). It shows visits per day, booking requests and a few actions (Shows opened, clips played, calendar and map taps, form started, alert sign-ups, shows shared, visits from a shared show link, QR scans). Counts only: no cookies, IPs, names or emails. Code in `mailer/src/stats.js`.
-- **Not counting yourself:** open `sweetbabemusic.com/?notme` once on each of your own phones and computers (`?notme=0` undoes it). Test copies (localhost) and robots are never counted.
-- **Spam:** booking requests with no occasion, lineup or date (or a link and no occasion) arrive labeled "[Looks like spam]". Kyle still gets them. Every booking email has an "Is this spam?" link that marks it and labels that sender's future requests; "It's real" undoes it.
+- **Not counting yourself:** open `sweetbabemusic.com/?notme` once on each of your own phones and computers (`?notme=0` undoes it). Optional: a few of your own visits don't change the picture much. Test copies (localhost) and robots are never counted.
+- **Spam:** booking requests with no occasion, lineup or date (or a link and no occasion) arrive labeled "[Looks like spam]". Kyle still gets them. Every booking email has an "Is this spam?" link that marks it and labels that sender's future requests; "Actually a real request? Tell us" undoes it.
 - **Spam info page:** `spam-info.html` (sweetbabemusic.com/spam-info). A guide to booking scams for Kyle. Linked only from the booking emails, never from the site, and marked noindex.
 - **Heads-up to Kyle about spam he already got:** `node tools/spam-notice.mjs "<name on the request>" "<what it was about>"` saves a preview; add `--send` only after Bobby OKs it.
