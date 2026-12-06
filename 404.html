@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!-- Page not found. GitHub Pages serves this for any address that isn't on the site (old links, typos). The site's own
+     look: the record skips once, then keeps spinning, and the way back is one tap. Paths start with / because this page
+     can show up at any address. Kept out of search engines. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0a08">
+<title>Page not found · Sweet Babe</title>
+<link rel="icon" href="/assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0a08;--ink-2:#15130f;--sun:#DED63D;--paper:#f2eedf;--muted:#9e9885;--line:rgba(242,238,223,.12);
+  --sans:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Instrument Serif",Georgia,serif;
+  --ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--ink);color:var(--paper);font:400 17px/1.55 var(--sans);min-height:100svh;display:flex;flex-direction:column}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 45% at 50% 22%,rgba(222,214,61,.09),transparent 70%)}
+header{padding:max(20px,env(safe-area-inset-top)) 24px 0}
+.mark{display:inline-flex;align-items:center;gap:10px;color:var(--paper);font:600 16px/1 var(--sans);text-decoration:none}
+.mark img{width:30px;height:30px;border-radius:50%}
+main{flex:1;display:grid;place-items:center;padding:32px 24px 48px;position:relative}
+.wrap{width:100%;max-width:440px;text-align:center}
+
+/* the record: same disc as the home page, small. It skips once (a jolt and a stall), then spins on. */
+.deck{position:relative;width:min(58vw,232px);aspect-ratio:1;margin:0 auto 36px}
+.disc{position:absolute;inset:0;border-radius:50%;
+  background:repeating-radial-gradient(circle at 50% 50%,#0d0c0a 0 1.6px,#16140f 1.6px 3.2px);
+  box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(242,238,223,.06);
+  animation:skip 1.5s var(--ease) .5s both,spin 3.6s linear 2s infinite}
+.disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 210deg,transparent 0 12%,rgba(242,238,223,.07) 18%,transparent 26% 62%,rgba(242,238,223,.05) 68%,transparent 76%)}
+.label{position:absolute;inset:31%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgba(222,214,61,.5)}
+.label img{width:100%;height:100%;display:block}
+.spindle{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#bdb8a6}
+/* the arm, lifted off the record */
+.arm{position:absolute;right:-21%;top:-4%;width:58%;transform-origin:78% 11%;transform:rotate(-11deg);animation:lift .9s var(--ease) .5s both;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+@keyframes lift{from{transform:rotate(6deg)}to{transform:rotate(-11deg)}}
+@keyframes skip{
+  0%{transform:rotate(0)}
+  14%{transform:rotate(38deg)}
+  20%{transform:rotate(31deg) translate(2px,-3px)}
+  27%{transform:rotate(36deg) translate(-1px,1px)}
+  34%{transform:rotate(33deg)}
+  100%{transform:rotate(360deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+h1{font:800 clamp(38px,10vw,56px)/1 var(--sans);letter-spacing:-.035em}
+h1 em{display:block;font:italic 400 1.08em/1 var(--serif);letter-spacing:-.01em;color:var(--sun);margin-top:4px}
+.lead{color:var(--muted);margin:18px auto 0;max-width:30ch}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 15px/1 var(--sans);text-decoration:none;border-radius:999px;padding:15px 26px;border:1px solid transparent;transition:transform .25s var(--ease),background .25s,border-color .25s,color .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn-sun{background:var(--sun);color:var(--ink)}
+.btn-sun:hover{background:#ece55a}
+.btn-line{border-color:rgba(242,238,223,.3);color:var(--paper)}
+.btn-line:hover{border-color:var(--sun);color:var(--sun)}
+.more{margin-top:22px;font-size:15px;color:var(--muted)}
+.more a{color:var(--paper);text-underline-offset:3px}
+.more a:hover{color:var(--sun)}
+:focus-visible{outline:2px solid var(--sun);outline-offset:3px;border-radius:4px}
+footer{padding:0 24px max(24px,env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:13px}
+
+/* the page gently rises in after the skip */
+.wrap>:not(.deck){animation:rise .7s var(--ease) both}
+h1{animation-delay:.15s!important}.lead{animation-delay:.25s!important}.acts{animation-delay:.35s!important}.more{animation-delay:.45s!important}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.disc,.arm,.wrap>*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><a class="mark" href="/"><img src="/assets/logo.jpg" alt="" width="30" height="30">Sweet Babe</a></header>
+<main>
+  <div class="wrap">
+    <div class="deck" aria-hidden="true">
+      <div class="disc"><div class="label"><img src="/assets/logo.jpg" alt="" width="300" height="300"></div><div class="spindle"></div></div>
+      <svg class="arm" viewBox="0 0 100 130" fill="none">
+        <circle cx="78" cy="14" r="11" fill="#24211a" stroke="#3a362b" stroke-width="1.5"/>
+        <circle cx="78" cy="14" r="4" fill="#DED63D"/>
+        <path d="M78 14 L71 94 Q70 106 60 112" stroke="#cfcab8" stroke-width="4" stroke-linecap="round"/>
+        <rect x="48" y="106" width="17" height="10" rx="2" transform="rotate(-30 56 111)" fill="#2a271f" stroke="#DED63D" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <h1>This one <em>skipped.</em></h1>
+    <p class="lead">That page isn't here. The link may be old, or it moved. Everything lives on the main page now.</p>
+    <div class="acts">
+      <a class="btn btn-sun" href="/">Back to the site</a>
+      <a class="btn btn-line" href="/#shows">See shows</a>
+    </div>
+    <p class="more">Want Kyle for a date? <a href="/#book">Book here</a></p>
+  </div>
+</main>
+<footer>Sweet Babe · Kyle Keaser · Metro Detroit</footer>
+</body>
+</html>
