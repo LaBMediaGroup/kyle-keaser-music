@@ -1096,6 +1096,8 @@ html:has(#showsPanel[open]){overflow:hidden}
 .sp-thumb.plain{display:grid;align-content:center;justify-items:center;color:var(--ink)}
 .sp-thumb.plain i{font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;font-style:normal;color:#8a7f60}
 .sp-thumb.plain em{font:italic 400 40px/1 var(--serif)}
+.soon{display:inline-block;font:600 10.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);background:var(--sun);border-radius:999px;padding:5px 9px 4px;margin-bottom:7px}
+.sl-open b .soon{margin:0 10px 0 0;vertical-align:3px}
 .sp-card .dt{display:block;font:italic 400 24px/1.05 var(--serif);color:var(--sun)}
 .sp-card b{display:block;font:800 22px/1.15 var(--sans);letter-spacing:-.02em;margin-top:5px}
 .sp-card small{display:block;color:var(--muted);font-size:14px;line-height:1.4;margin-top:5px}
@@ -2417,14 +2419,29 @@ const showEnd = s => {
   return d;
 };
 const upcoming = SHOWS.filter(s => s.public === true && showEnd(s) > new Date()).sort((a, b) => showDay(a) - showDay(b));
-// a page left open (a phone tab) re-checks when you come back to it, so a show that has ended gives way to the next one
-addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && upcoming.length && showEnd(upcoming[0]) <= new Date()) location.reload(); });
+// as a show gets close the wording counts down: "This Saturday" (2–5 days out), "Tomorrow", then "Tonight" ("Today" for a daytime set)
+const daysTo = s => Math.round((showDay(s) - today) / 864e5);
+const soon = s => {
+  const n = daysTo(s);
+  if (n <= 0) return s.start && s.start < '16:00' ? 'Today' : 'Tonight';
+  if (n === 1) return 'Tomorrow';
+  if (n <= 5) return 'This ' + showDay(s).toLocaleDateString('en-US', { weekday: 'long' });
+  return '';
+};
+// a page left open (a phone tab) re-checks when you come back to it: a show that has ended gives way to the next one,
+// and a new day brings the new countdown wording
+addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  const n = new Date(), day = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  if (+day !== +today || (upcoming.length && showEnd(upcoming[0]) <= n)) location.reload();
+});
 const niceDay = s => showDay(s).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 if (upcoming.length) {
   $('#dates').innerHTML = '<ol class="tracks">' + upcoming.map(s => `<li><b>${esc(s.venue)}</b><small>${esc(niceDay(s))}${s.time ? ', ' + esc(s.time) : ''}${s.city ? ' · ' + esc(s.city) : ''}</small></li>`).join('') + '</ol>';
   const s = upcoming[0], pill = $('#nextShow');
-  const tonight = +showDay(s) === +today;
-  pill.innerHTML = `<i aria-hidden="true"></i><span>${tonight ? 'Tonight' : 'Next show'}</span><b>${tonight ? esc(s.time || 'Tonight') : esc(niceDay(s))} · ${esc(s.short || s.venue)}</b>`;
+  const near = soon(s), d = daysTo(s);
+  const when = d <= 1 ? (s.time || niceDay(s)) : near ? showDay(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : niceDay(s);
+  pill.innerHTML = `<i aria-hidden="true"></i><span>${esc(near || 'Next show')}</span><b>${esc(when)} · ${esc(s.short || s.venue)}</b>`;
   pill.hidden = false;
   pill.addEventListener('click', () => { if (window.openShows) window.openShows(pill, 0); else if (s.room && window.openRoomKey) window.openRoomKey(s.room); });
 }
@@ -3146,7 +3163,7 @@ const ROOMS = {
     const act = s.act === 'solo' ? 'Kyle solo' : s.act === 'band' ? 'Sweet Babe, full band' : '';
     const bits = [s.time, s.city, act].filter(Boolean).map(esc).join(' · ');
     const more = `<span class="more">${s.flyer ? `<img src="${esc(s.flyer)}" alt="" loading="lazy">` : ''}Details →</span>`;
-    return `<li><button class="sl-open" type="button" data-i="${i}" aria-haspopup="dialog"><span class="d">${esc(niceDay(s))}</span><b>${esc(s.venue)}</b><small>${bits}</small>${more}</button></li>`;
+    return `<li><button class="sl-open" type="button" data-i="${i}" aria-haspopup="dialog"><span class="d">${esc(niceDay(s))}</span><b>${soon(s) ? `<span class="soon">${esc(soon(s))}</span>` : ''}${esc(s.venue)}</b><small>${bits}</small>${more}</button></li>`;
   }).join('');
   ol.addEventListener('click', e => { const b = e.target.closest('.sl-open'); if (b && window.openShows) window.openShows(b, +b.dataset.i); });
 })();
@@ -3197,7 +3214,7 @@ const ROOMS = {
     : `<span class="sp-thumb plain" aria-hidden="true"><i>${mon(showDay(s))}</i><em>${showDay(s).getDate()}</em></span>`;
   $('#spCards').innerHTML = upcoming.length ? upcoming.map((s, i) => {
     const bits = [s.time, s.city, s.act === 'solo' ? 'Kyle solo' : s.act === 'band' ? 'Full band' : ''].filter(Boolean).map(esc).join(' · ');
-    return `<li><button class="sp-card" type="button" data-i="${i}">${thumb(s)}<span><span class="dt">${esc(niceDay(s))}</span><b>${esc(s.venue)}</b><small>${bits}</small></span><i class="arr" aria-hidden="true">→</i></button></li>`;
+    return `<li><button class="sp-card" type="button" data-i="${i}">${thumb(s)}<span>${soon(s) ? `<span class="soon">${esc(soon(s))}</span>` : ''}<span class="dt">${esc(niceDay(s))}</span><b>${esc(s.venue)}</b><small>${bits}</small></span><i class="arr" aria-hidden="true">→</i></button></li>`;
   }).join('') : `<li class="sp-none">No dates are up right now. New ones go up here and on <a href="https://instagram.com/sweetbabe_music" target="_blank" rel="noopener">@sweetbabe_music</a> as they're booked.</li>`;
   // a card and its day light up together
   const pair = (i, on) => dlg.querySelectorAll(`[data-i="${i}"]`).forEach(el => el.classList.toggle('hl', on));
@@ -3225,7 +3242,7 @@ const ROOMS = {
   function fill(i) {
     const s = upcoming[i], r = ROOMS[s.room] || {};
     shown = i;
-    $('#spdKick').textContent = +showDay(s) === +today ? 'Tonight' : i === 0 ? 'Next show' : 'Coming up';
+    $('#spdKick').textContent = soon(s) || (i === 0 ? 'Next show' : 'Coming up');
     $('#spdWhen').textContent = longDay(s) + (s.time ? ' · ' + s.time : '');
     $('#spdVenue').textContent = s.venue;
     const facts = [['Where', r.where || s.city], ['Who', ACT[s.act]]].filter(f => f[1]);
