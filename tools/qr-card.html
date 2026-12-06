@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- The QR card for gigs: a 4 × 6 inch card for the mic stand or tip jar. The code opens sweetbabemusic.com/?from=qr,
+     so scans show up on the stats page ("Came from the QR card"). Cream paper and dark ink, so it prints cheaply and
+     scans in dim rooms. QR code: tools/qr-sweetbabe.svg.
+     Print files (in print/):
+       PDF for a home printer:  Chrome --headless --print-to-pdf=print/sweet-babe-qr-card.pdf --no-pdf-header-footer "file://$PWD/tools/qr-card.html"
+       4 × 6 photo (300 dpi) for a drugstore photo print:  --window-size=1200,1800 --screenshot=… "file://$PWD/tools/qr-card.html?px=1"  -->
+<html lang="en"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Serif:ital@0;1&display=block" rel="stylesheet">
+<style>
+@page{size:4in 6in;margin:0}
+:root{--paper:#f1ede4;--ink:#1b1a17;--muted:#6b665b;--sun:#DED63D;--u:1in}
+html.px{--u:300px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:calc(4 * var(--u));height:calc(6 * var(--u));overflow:hidden}
+body{background:var(--paper);color:var(--ink);font-family:"Bricolage Grotesque",sans-serif;position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.grain{position:absolute;inset:0;opacity:.45;mix-blend-mode:multiply;pointer-events:none}
+.card{position:absolute;inset:calc(.32 * var(--u));display:flex;flex-direction:column;align-items:center;text-align:center}
+.mark{display:flex;align-items:center;gap:calc(.1 * var(--u));font:500 calc(.15 * var(--u))/1 "Bricolage Grotesque";color:var(--muted)}
+.mark img{width:calc(.36 * var(--u));height:calc(.36 * var(--u));border-radius:50%;box-shadow:0 0 0 calc(.025 * var(--u)) var(--ink)}
+h1{font:italic 400 calc(.5 * var(--u))/1 "Instrument Serif",serif;letter-spacing:-.01em;margin-top:calc(.3 * var(--u));text-wrap:balance}
+.sub{font:500 calc(.16 * var(--u))/1.35 "Bricolage Grotesque";color:var(--muted);margin-top:calc(.14 * var(--u));max-width:24ch}
+.qr{margin-top:calc(.3 * var(--u));width:calc(2.3 * var(--u));height:calc(2.3 * var(--u));padding:calc(.16 * var(--u));background:#fbf9f3;border-radius:calc(.14 * var(--u));box-shadow:0 0 0 calc(.012 * var(--u)) rgba(27,26,23,.18)}
+.qr img{display:block;width:100%;height:100%}
+.url{margin-top:auto;font:800 calc(.22 * var(--u))/1 "Bricolage Grotesque";letter-spacing:-.02em}
+.ig{font:500 calc(.14 * var(--u))/1 "Bricolage Grotesque";color:var(--muted);margin-top:calc(.08 * var(--u))}
+.dot{display:inline-block;width:calc(.07 * var(--u));height:calc(.07 * var(--u));border-radius:50%;background:var(--sun);box-shadow:0 0 0 calc(.012 * var(--u)) rgba(27,26,23,.35);margin:0 calc(.06 * var(--u));vertical-align:middle}
+</style>
+<script>if (new URLSearchParams(location.search).has('px')) document.documentElement.classList.add('px');</script>
+</head><body>
+<svg class="grain" width="100%" height="100%"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .42  0 0 0 0 .38  0 0 0 .18 0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>
+<div class="card">
+  <div class="mark"><img src="../assets/logo.jpg" alt="">Sweet Babe <span class="dot"></span> Kyle Keaser</div>
+  <h1>Next show, or your own?</h1>
+  <p class="sub">Scan for show dates, show alerts and booking</p>
+  <div class="qr"><img src="qr-sweetbabe.svg" alt="QR code for sweetbabemusic.com"></div>
+  <div class="url">sweetbabemusic.com</div>
+  <div class="ig">@sweetbabe_music</div>
+</div>
+</body></html>

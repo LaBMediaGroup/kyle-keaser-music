@@ -20,6 +20,9 @@ export const EVENTS = {
   form: 'Started the booking form',
   booking: 'Sent a booking request (incl. spam)',
   follow: 'Signed up for show alerts',
+  share: 'Shared a show',
+  showlink: 'Came from a shared show link',
+  qr: 'Came from the QR card',
 };
 const TZ = 'America/Detroit';
 export const today = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: TZ });   // YYYY-MM-DD, Detroit time
