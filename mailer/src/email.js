@@ -71,6 +71,7 @@ export function renderEmail({ name, email, kind, lineup, date, time, venue, msg 
         <div style="background:${INK3};border:1px solid ${LINE};border-left:3px solid #c9694a;border-radius:4px 14px 14px 4px;padding:14px 18px;font:400 15px/1.5 ${SANS};color:${PAPER}">
           <b style="font-weight:600">This one looks like spam</b> <span style="color:${MUTED}">(${esc(spam)}).</span><br>
           <span style="color:${MUTED}">It's safe to ignore. Don't open links in it or reply with anything personal.</span>
+          <a href="${site}/spam-info" style="color:${SUN};text-decoration:none">How to spot these &rarr;</a>
         </div>
       </td></tr>` : ''}
       <!-- the card -->
@@ -133,7 +134,7 @@ export function renderEmail({ name, email, kind, lineup, date, time, venue, msg 
       <!-- footer -->
       <tr><td align="center" style="padding:22px 20px 0;font:400 12px/1.6 ${SANS};color:${MUTED}">
         Sent from the booking form at <a href="${site}" style="color:${MUTED}">sweetbabemusic.com</a>
-        ${spamUrl ? `<br><a href="${spamUrl}" style="color:${MUTED}">${spam ? 'Actually a real request? Tell us' : 'Is this spam? Mark it'}</a>` : ''}
+        <br>${spamUrl ? `<a href="${spamUrl}" style="color:${MUTED}">${spam ? 'Actually a real request? Tell us' : 'Is this spam? Mark it'}</a> &nbsp;·&nbsp; ` : ''}<a href="${site}/spam-info" style="color:${MUTED}">Spam info</a>
       </td></tr>
 
     </table>
@@ -159,6 +160,7 @@ export function renderEmail({ name, email, kind, lineup, date, time, venue, msg 
     `Reply to this email to write back to ${first}.`,
     `Sent from the booking form at sweetbabemusic.com`,
     ...(spamUrl ? [``, `${spam ? 'Actually a real request?' : 'Is this spam?'} ${spamUrl}`] : []),
+    `Spam info: ${site}/spam-info`,
   ].join('\n');
 
   return { subject, html, text };
@@ -299,5 +301,50 @@ export function renderShowAlert(show, { site = 'https://sweetbabemusic.com', uns
     unsubscribeUrl ? `Unsubscribe: ${unsubscribeUrl}` : '',
   ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
 
+  return { subject, html, text };
+}
+
+// A heads-up to Kyle when a request he already got turns out to be spam. Same look as the booking email.
+// from: the name on that request; about: a few words on what it was. Sent by POST /notice (bearer ANNOUNCE_SECRET).
+export function renderSpamNotice({ from = '', about = '' } = {}, { site = 'https://sweetbabemusic.com' } = {}) {
+  const subject = 'Heads up: a recent booking request was spam';
+  const what = [from ? `from &ldquo;${esc(from)}&rdquo;` : '', about ? `about ${esc(about)}` : ''].filter(Boolean).join(' ');
+  const p = t => `<p style="margin:0 0 16px;font:400 16px/1.6 ${SANS};color:${PAPER}">${t}</p>`;
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${subject}</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>:root{color-scheme:dark} a{color:${SUN}} @media (max-width:520px){ .pad{padding-left:22px!important;padding-right:22px!important} }</style></head>
+<body style="margin:0;padding:0;background:${INK};-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Nothing to reply to. The booking form now marks requests like it.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${INK}">
+  <tr><td align="center" style="padding:28px 12px 40px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">
+      <tr><td align="center" style="padding:0 0 22px;font:600 11px/1 ${SANS};letter-spacing:.28em;text-transform:uppercase;color:${MUTED}">
+        Sweet Babe &nbsp;<span style="color:${SUN}">&#9679;</span>&nbsp; Booking form
+      </td></tr>
+      <tr><td class="pad" style="background:${INK2};border:1px solid ${LINE};border-radius:22px;padding:34px 40px 30px">
+        <div style="font:italic 400 38px/1.08 ${SERIF};color:${PAPER};margin:0 0 22px">That one was spam.</div>
+        ${p('Hey Kyle,')}
+        ${p(`The booking request ${what || 'you got recently'} wasn&rsquo;t a real booking. It&rsquo;s a mass message sent through website forms, so there&rsquo;s nothing to reply to, and it&rsquo;s best not to open its link.`)}
+        ${p(`Sorry it reached you looking like a normal request. From now on the form checks every request: ones that look like spam arrive marked <b style="font-weight:600">[Looks like spam]</b>, and every booking email has an &ldquo;Is this spam?&rdquo; link at the bottom for any that slip through. We&rsquo;ll keep making it better at catching these.`)}
+        ${p('Some of these are tricky, so there&rsquo;s a short page on the usual ones:')}
+        <div style="padding:6px 0 22px"><a href="${site}/spam-info" style="display:inline-block;background:${SUN};color:${INK};font:800 16px/1 ${SANS};text-decoration:none;padding:16px 26px;border-radius:999px">Spam info &rarr;</a></div>
+        <p style="margin:0;font:400 16px/1.6 ${SANS};color:${MUTED}">&mdash; Bobby</p>
+      </td></tr>
+      <tr><td align="center" style="padding:22px 20px 0;font:400 12px/1.6 ${SANS};color:${MUTED}">
+        From the booking form at <a href="${site}" style="color:${MUTED}">sweetbabemusic.com</a>
+      </td></tr>
+    </table>
+  </td></tr>
+</table></body></html>`;
+  const plain = s => s.replace(/&ldquo;|&rdquo;/g, '"').replace(/&rsquo;/g, "'").replace(/&mdash;/g, '-');
+  const text = plain([
+    'Hey Kyle,', '',
+    `The booking request ${[from ? `from "${from}"` : '', about ? `about ${about}` : ''].filter(Boolean).join(' ') || 'you got recently'} wasn't a real booking. It's a mass message sent through website forms, so there's nothing to reply to, and it's best not to open its link.`, '',
+    'Sorry it reached you looking like a normal request. From now on the form checks every request: ones that look like spam arrive marked [Looks like spam], and every booking email has an "Is this spam?" link at the bottom for any that slip through. We\'ll keep making it better at catching these.', '',
+    `Some of these are tricky, so there's a short page on the usual ones: ${site}/spam-info`, '',
+    '- Bobby',
+  ].join('\n'));
   return { subject, html, text };
 }

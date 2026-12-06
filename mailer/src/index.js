@@ -5,7 +5,7 @@
 // Show alerts: POST /announce (bearer ANNOUNCE_SECRET) mails one public show to every fan:; GET /unfollow?e=&t= is the signed unsubscribe link (UNSUBSCRIBE_SECRET).
 // Private stats: POST /event counts what visitors do, GET /stats is the password page (STATS_PASSWORD). See stats.js.
 // Secrets: RESEND_API_KEY, ANNOUNCE_SECRET, UNSUBSCRIBE_SECRET, STATS_PASSWORD, BOOKING_TO (who gets the bookings), and optional BCC_EMAIL for a hidden copy (wrangler secret put …). Vars in wrangler.jsonc.
-import { renderEmail, renderShowAlert } from './email.js';
+import { renderEmail, renderShowAlert, renderSpamNotice } from './email.js';
 import { statsPage, countVisit, countEvent, logBooking, senderHash, spamCheck, markSpam } from './stats.js';
 
 const MAX = { name: 120, email: 200, kind: 40, lineup: 40, date: 10, time: 5, venue: 160, msg: 4000 };
@@ -98,6 +98,23 @@ async function spam(req, env, url) {
   return page(flagged ? 'Marked as spam' : 'Is this spam?',
     (flagged ? 'This request is marked as spam. Was it actually a real booking?' : 'Marking it keeps it out of the booking stats and labels anything else from this sender. Nothing is sent to them.')
     + `<form method="post" style="margin-top:22px">${flagged ? btn('ok', 'It\'s real', true) : btn('spam', 'Yes, it\'s spam', true) + btn('ok', 'No, it\'s real')}</form>`);
+}
+
+// POST /notice (bearer ANNOUNCE_SECRET): a heads-up to Kyle that a request he got was spam.
+// Body: { from, about, dryRun }. dryRun returns the email without sending. Run it with tools/spam-notice.mjs.
+async function notice(req, env) {
+  if (!env.ANNOUNCE_SECRET || !same(req.headers.get('Authorization') || '', `Bearer ${env.ANNOUNCE_SECRET}`)) return json({ ok: false }, 401, {});
+  let d = {};
+  try { d = await req.json(); } catch {}
+  const mail = renderSpamNotice({ from: String(d.from || '').slice(0, 120), about: String(d.about || '').slice(0, 160) }, { site: env.SITE_URL });
+  if (d.dryRun !== false) return json({ ok: true, dryRun: true, to: 'Kyle (BOOKING_TO)', ...mail }, 200, {});
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: env.FROM_EMAIL, to: [env.BOOKING_TO || env.TO_EMAIL], subject: mail.subject, html: mail.html, text: mail.text, tags: [{ name: 'source', value: 'spam_notice' }] }),
+  });
+  if (!res.ok) { console.log('resend error', res.status, await res.text()); return json({ ok: false, error: 'send failed' }, 502, {}); }
+  return json({ ok: true, sent: true }, 200, {});
 }
 
 async function unfollow(req, env, url) {
@@ -201,6 +218,7 @@ export default {
     const url = new URL(req.url);
     if (path === '/unfollow' && (req.method === 'GET' || req.method === 'POST')) return unfollow(req, env, url);   // GET from the link, POST from a mail app's one-click unsubscribe
     if (path === '/announce') return announce(req, env, url);
+    if (path === '/notice' && req.method === 'POST') return notice(req, env);   // bearer ANNOUNCE_SECRET
     if (path === '/spam' && (req.method === 'GET' || req.method === 'POST')) return spam(req, env, url);   // signed link from a booking email
     if (path === '/ics' && req.method === 'GET') return ics(env, url);   // signed links from the show alert   // protected by the bearer secret, not by origin
 
