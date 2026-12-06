@@ -154,9 +154,9 @@ export function renderEmail({ name, email, kind, lineup, date, time, venue, msg 
 }
 
 // The show alert fans get when a public show is announced. Same look as the booking email.
-// show: { date:'YYYY-MM-DD', time:'20:30' or '8:30 pm', venue, city, act:'solo'|'band', map?: address text for a Map link, flyer?: 'assets/…jpg' on the site }
+// show: { date:'YYYY-MM-DD', time:'20:30' or '8:30 pm', venue, city, act:'solo'|'band', map?: address text for a Map link, flyer?: 'assets/…jpg' on the site, site?: the venue's website }
 export function renderShowAlert(show, { site = 'https://sweetbabemusic.com', unsubscribeUrl = '' } = {}) {
-  const { venue = '', city = '', act = '', map = '', flyer = '' } = show || {};
+  const { venue = '', city = '', act = '', map = '', flyer = '', site: venueSite = '' } = show || {};
   const showsUrl = `${site}/#shows`;
   const when = prettyDate(show.date);
   const at = /^\d{2}:\d{2}$/.test(show.time || '') ? prettyTime(show.time) : String(show.time || '');
@@ -221,7 +221,7 @@ export function renderShowAlert(show, { site = 'https://sweetbabemusic.com', uns
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px dashed ${LINE}">
               ${row('Who', esc(who))}
               ${row('When', esc(when) + (at ? ` &nbsp;·&nbsp; ${esc(at)}` : ''))}
-              ${row('Where', esc(where))}
+              ${row('Where', venueSite ? `<a href="${esc(venueSite)}" style="color:${PAPER};text-decoration:underline;text-decoration-color:rgba(242,238,223,.35)">${esc(venue)}</a>${city ? ', ' + esc(city) : ''}` : esc(where))}
             </table>
           </td></tr>
         </table>
@@ -236,6 +236,7 @@ export function renderShowAlert(show, { site = 'https://sweetbabemusic.com', uns
           <tr><td align="center" style="padding:28px 24px 36px">
             ${mapHref ? `<a href="${esc(mapHref)}" style="display:inline-block;background:${SUN};color:${INK};font:800 16px/1 ${SANS};text-decoration:none;padding:17px 30px;border-radius:999px">Open the map &rarr;</a>` : `<a href="${esc(showsUrl)}" style="display:inline-block;background:${SUN};color:${INK};font:800 16px/1 ${SANS};text-decoration:none;padding:17px 30px;border-radius:999px">See the show &rarr;</a>`}
             ${mapHref ? `<div style="margin-top:16px;font:600 14px/1 ${SANS}"><a href="${esc(showsUrl)}" style="color:${SUN};text-decoration:none">See the show and add it to your calendar &rarr;</a></div>` : ''}
+            ${venueSite ? `<div style="margin-top:12px;font:600 14px/1 ${SANS}"><a href="${esc(venueSite)}" style="color:${SUN};text-decoration:none">Visit ${esc(venue)}'s website &rarr;</a></div>` : ''}
             <div style="margin-top:14px;font:400 13px/1.5 ${SANS};color:${MUTED}">Hope to see you there. &#9834;</div>
           </td></tr>
         </table>
@@ -259,6 +260,7 @@ export function renderShowAlert(show, { site = 'https://sweetbabemusic.com', uns
     `Where: ${where}`,
     mapHref ? `Map:   ${mapHref}` : '',
     `Show:  ${showsUrl}`,
+    venueSite ? `Venue: ${venueSite}` : '',
     ``,
     `Hope to see you there.`,
     ``,
