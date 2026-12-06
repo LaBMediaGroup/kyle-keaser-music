@@ -17,13 +17,20 @@ Booking site for Sweet Babe, Kyle Keaser's live acoustic act (Metro Detroit). On
 
 Emails the "Catch him live" list when a show goes up. Needs the mailer deployed (`cd mailer && npx wrangler deploy`) and two secrets set once: `npx wrangler secret put ANNOUNCE_SECRET` and `npx wrangler secret put UNSUBSCRIBE_SECRET` (any long random strings; `RESEND_API_KEY` is already used for bookings).
 
-1. **Add the show** to `SHOWS` in `index.html` and set `public: true`. Only add dates Kyle has confirmed. Push, so the site lists it.
-2. **Dry run** (sends nothing; shows the recipient count and the email):
+Every show alert uses one standard email (`renderShowAlert` in `mailer/src/email.js`): the date, who, when and where, the show's flyer, Apple / Google Calendar, Apple / Google Maps, the show on the site and the venue's own website. All of it is filled from the site, so nothing is typed by hand.
+
+1. **Add the show** to `SHOWS` in `index.html` with `public: true`, `start` / `end` (24-hour, for the calendar buttons), `act`, `room` and, if there is one, `flyer` (4:5 image in `assets/`; make one with `tools/flyer-baldwin.html`). Give the venue a `ROOMS` entry with `where`, `map` and `site`. Only add dates Kyle has confirmed. Push, so the site lists it.
+2. **Dry run** (sends nothing; prints the recipient count and saves a preview of the email):
    ```
-   curl -X POST https://<mailer-url>/announce -H "Authorization: Bearer $ANNOUNCE_SECRET" \
-     -d '{"dryRun":true,"show":{"public":true,"date":"2026-12-12","time":"8:30 pm","venue":"Venue","city":"Town","act":"band","map":"street address, town, MI"}}'
+   node tools/announce.mjs 2026-12-12
    ```
-3. **Announce**: the same command without `"dryRun":true`. It mails every `fan:` address, each with its own unsubscribe link, and records `sent:<date>:<venue>` so the same show can't be announced twice (a repeat returns "Already announced"). A show without `"public":true`, or one already past, is refused. If every send fails (bad key), nothing is recorded and you can retry.
+3. **Show Bobby the preview.** Only with his yes:
+   ```
+   node tools/announce.mjs 2026-12-12 --send
+   ```
+   It mails every `fan:` address, each with its own unsubscribe link, and records `sent:<date>:<venue>` so the same show can't be announced twice (a repeat returns "Already announced"). A show without `public: true`, or one already past, is refused. If every send fails (bad key), nothing is recorded and you can retry.
+
+The script reads `ANNOUNCE_SECRET` from the environment or the macOS Keychain item `sweet-babe-ANNOUNCE_SECRET` (both secrets were set on the mailer Dec 5 2026). The Apple Calendar button is a signed link to `/ics` on the mailer, which serves a one-event calendar file.
 
 Unsubscribe links (`/unfollow?e=…&t=…`) are signed, delete that address and show a short confirmation. See the email: `mailer/preview/show-alert.html` (a fake sample show).
 
